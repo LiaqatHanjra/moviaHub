@@ -14,14 +14,55 @@
             <span class="bi bi-chevron-right" aria-hidden="true"></span>
             <span class="mv-text-primary">{{ series.name }}</span>
           </nav>
-          <ContentDetailHero :item="series" />
+          <ContentDetailHero :item="series">
+            <template #actions>
+              <div class="detail-actions">
+                <span v-if="needsPurchase" class="detail-price">
+                  {{ formatMoney(series.rental_price, series.currency) }}
+                </span>
+                <button
+                  v-if="needsPurchase"
+                  type="button"
+                  class="detail-action detail-action-primary"
+                  @click="goToPayment"
+                >
+                  Buy now
+                </button>
+                <button
+                  v-if="needsPurchase"
+                  type="button"
+                  class="detail-action detail-action-secondary"
+                  :disabled="isPurchasing"
+                  @click="purchaseWithWallet"
+                >
+                  {{ isPurchasing ? 'Processing...' : 'Use wallet' }}
+                </button>
+                <router-link
+                  v-else-if="firstEpisode"
+                  :to="episodeLink(firstEpisode)"
+                  class="detail-action detail-action-primary"
+                >
+                  <span class="bi bi-play-fill"></span>
+                  Watch series
+                </router-link>
+              </div>
+              <p v-if="purchaseError" class="mv-text-error" role="alert">{{ purchaseError }}</p>
+              <p v-if="series.is_purchased" class="mv-text-tertiary mv-font-label-md mv-text-label-md">
+                This series is in your library.
+              </p>
+            </template>
+          </ContentDetailHero>
           <section class="d-flex flex-column mv-gap-space-md">
             <h2 class="mv-font-headline-md mv-text-headline-md mv-font-bold mv-text-on-surface">Episodes</h2>
             <p v-if="!series.episodes || !series.episodes.length" class="mv-text-on-surface-variant">No episodes available.</p>
             <div v-else class="d-grid mv-grid-cols-2 mv-sm-grid-cols-3 mv-md-grid-cols-4 mv-lg-grid-cols-6 mv-gap-gutter-mobile mv-sm-gap-gutter">
-              <router-link v-for="episode in series.episodes" :key="episode.id"
-                :to="{ name: 'episode-player', params: { seriesId: series.id, id: episode.id } }"
-                class="mv-group d-flex flex-column mv-bg-surface-container-low mv-rounded-xl overflow-hidden mv-hover-bg-surface-container mv-hover-ntranslate-y-1p5 mv-transition-all mv-duration-300 mv-shadow-md text-decoration-none">
+              <component
+                :is="canWatch ? 'router-link' : 'div'"
+                v-for="episode in series.episodes"
+                :key="episode.id"
+                v-bind="canWatch ? { to: episodeLink(episode) } : {}"
+                class="mv-group d-flex flex-column mv-bg-surface-container-low mv-rounded-xl overflow-hidden mv-hover-bg-surface-container mv-hover-ntranslate-y-1p5 mv-transition-all mv-duration-300 mv-shadow-md text-decoration-none"
+              >
                 <div class="mv-relative mv-aspect-bc11a5 mv-w-full overflow-hidden mv-bg-surface-container-high">
                   <img class="mv-w-full h-100 mv-object-cover mv-group-hover-scale-105 mv-transition-transform mv-duration-500"
                     :src="episode.poster_image || series.poster_image || series.thumbnail_image || '/frontend/favicon.png'"
@@ -34,7 +75,7 @@
                     Episode {{ episode.episode_number }}
                   </p>
                 </div>
-              </router-link>
+              </component>
             </div>
           </section>
         </div>
@@ -55,7 +96,24 @@ export default {
   name: 'SeriesDetailPage',
   components: { AppLayout, Header, Footer, ContentDetailHero },
   data() {
-    return { series: null, isLoading: true, errorMessage: '' };
+    return {
+      series: null,
+      isLoading: true,
+      isPurchasing: false,
+      purchaseError: '',
+      errorMessage: '',
+    };
+  },
+  computed: {
+    needsPurchase() {
+      return Boolean(this.series && this.series.requires_purchase && !this.series.is_purchased);
+    },
+    canWatch() {
+      return Boolean(this.series && !this.needsPurchase);
+    },
+    firstEpisode() {
+      return this.series?.episodes?.[0] || null;
+    },
   },
   watch: {
     '$route.params.id': {
@@ -66,12 +124,14 @@ export default {
     },
   },
   methods: {
-    async fetchSeries() {
+    async fetchSeries({ silent = false } = {}) {
       const id = this.$route.params.id;
       const isCurrentRequest = () => String(this.$route.params.id) === String(id);
-      this.series = null;
       this.errorMessage = '';
-      this.isLoading = true;
+      if (!silent) {
+        this.series = null;
+        this.isLoading = true;
+      }
       try {
         const response = await axios.get(`/api/tvshows/${encodeURIComponent(id)}`, { params: { summary: 1 } });
         if (!isCurrentRequest()) return;
@@ -87,11 +147,81 @@ export default {
         if (isCurrentRequest()) this.isLoading = false;
       }
     },
+    episodeLink(episode) {
+      return { name: 'episode-player', params: { seriesId: this.series.id, id: episode.id } };
+    },
+    goToPayment() {
+      if (!this.series) return;
+      this.$router.push({
+        path: '/payment',
+        query: { movie_id: this.series.id, type: 'tvshow' },
+      });
+    },
+    async purchaseWithWallet() {
+      if (this.isPurchasing || !this.series) return;
+      this.isPurchasing = true;
+      this.purchaseError = '';
+      try {
+        await axios.post('/api/payments/wallet-purchase', { movie_id: this.series.id });
+        await this.fetchSeries({ silent: true });
+      } catch (error) {
+        this.purchaseError = error.response?.data?.message || 'Unable to complete this wallet purchase.';
+      } finally {
+        this.isPurchasing = false;
+      }
+    },
+    formatMoney(amount, currency) {
+      return new Intl.NumberFormat('en', {
+        style: 'currency',
+        currency: currency || 'PKR',
+        maximumFractionDigits: 2,
+      }).format(Number(amount) || 0);
+    },
   },
 };
 </script>
 
 <style scoped>
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.detail-price {
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.detail-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 0.35rem;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.detail-action-primary {
+  background: #087df4;
+}
+
+.detail-action-secondary {
+  background: #173c60;
+}
+
+.detail-action:disabled {
+  opacity: 0.6;
+}
+
 .episode-play-icon {
   position: absolute;
   right: 0.5rem;

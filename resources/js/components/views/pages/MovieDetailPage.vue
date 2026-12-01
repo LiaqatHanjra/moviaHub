@@ -25,30 +25,34 @@
             <ContentDetailHero :item="movie">
               <template #actions>
                 <div class="detail-actions">
-                  <span v-if="movie.requires_purchase && !movie.is_purchased" class="detail-price">
+                  <span v-if="needsPurchase" class="detail-price">
                     {{ formatMoney(movie.rental_price, movie.currency) }}
                   </span>
                   <button
-                    v-if="movie.requires_purchase && !movie.is_purchased"
-                    type="button" class="detail-action detail-action-primary" @click="goToPayment"
-                  >Buy now</button>
-                  <router-link
-                    v-if="hasMovieSource && (!movie.requires_purchase || movie.is_purchased)"
-                    :to="{ name: 'movie-player', params: { id: movie.id }, query: { type: 'movie' } }"
+                    v-if="needsPurchase"
+                    type="button"
                     class="detail-action detail-action-primary"
+                    @click="goToPayment"
                   >
-                    <span class="bi bi-film"></span>
-                    Watch movie
-                  </router-link>
+                    Buy now
+                  </button>
                   <button
-                    v-if="movie.requires_purchase && !movie.is_purchased && Number(movie.wallet_balance) >= Number(movie.rental_price)"
+                    v-if="needsPurchase"
                     type="button"
                     class="detail-action detail-action-secondary"
                     :disabled="isPurchasing"
                     @click="purchaseWithWallet"
                   >
-                    {{ isPurchasing ? 'Processing...' : 'Use wallet balance' }}
+                    {{ isPurchasing ? 'Processing...' : 'Use wallet' }}
                   </button>
+                  <router-link
+                    v-else
+                    :to="{ name: 'movie-player', params: { id: movie.id }, query: { type: 'movie' } }"
+                    class="detail-action detail-action-primary"
+                  >
+                    <span class="bi bi-play-fill"></span>
+                    Watch movie
+                  </router-link>
                 </div>
                 <p v-if="purchaseError" class="mv-text-error" role="alert">{{ purchaseError }}</p>
                 <p v-if="movie.is_purchased" class="mv-text-tertiary mv-font-label-md mv-text-label-md">
@@ -127,14 +131,8 @@ export default {
     };
   },
   computed: {
-    hasMovieSource() {
-      return Boolean(
-        this.movie
-        && (
-          this.movie.video_url_input
-          || (Array.isArray(this.movie.video_links) && this.movie.video_links.some((link) => link.url))
-        )
-      );
+    needsPurchase() {
+      return Boolean(this.movie && this.movie.requires_purchase && !this.movie.is_purchased);
     },
   },
   watch: {
@@ -146,12 +144,14 @@ export default {
     },
   },
   methods: {
-    async fetchMovie() {
+    async fetchMovie({ silent = false } = {}) {
       const movieId = this.$route.params.id;
       const isCurrentRequest = () => String(this.$route.params.id) === String(movieId);
-      this.movie = null;
       this.errorMessage = '';
-      this.isLoading = true;
+      if (!silent) {
+        this.movie = null;
+        this.isLoading = true;
+      }
 
       try {
         const response = await axios.get(`/api/movies/${encodeURIComponent(movieId)}`);
@@ -186,7 +186,7 @@ export default {
 
       this.$router.push({
         path: '/payment',
-        query: { movie_id: this.movie.id },
+        query: { movie_id: this.movie.id, type: 'movie' },
       });
     },
     async purchaseWithWallet() {
@@ -197,11 +197,10 @@ export default {
       this.isPurchasing = true;
       this.purchaseError = '';
       try {
-        const response = await axios.post('/api/payments/wallet-purchase', {
+        await axios.post('/api/payments/wallet-purchase', {
           movie_id: this.movie.id,
         });
-        this.movie.is_purchased = true;
-        this.movie.wallet_balance = response.data.balance;
+        await this.fetchMovie({ silent: true });
       } catch (error) {
         this.purchaseError = error.response?.data?.message || 'Unable to complete this wallet purchase.';
         if (error.response?.status === 422 && error.response.data?.balance !== undefined) {

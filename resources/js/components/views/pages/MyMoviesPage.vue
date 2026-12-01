@@ -20,19 +20,25 @@
           <p class="mv-text-error mb-0">{{ errorMessage }}</p>
         </div>
         <div v-else-if="movies.length" class="movie-grid">
-          <router-link
+          <article
             v-for="movie in movies"
             :key="movie.id"
-            :to="`/movie/${movie.id}`"
-            class="mv-group mv-bg-surface-container mv-rounded-xl overflow-hidden mv-shadow-md mv-hover-shadow-695ca5 mv-transition-all mv-duration-300 mv-hover-ntranslate-y-1 d-flex flex-column text-decoration-none"
+            class="movie-card mv-bg-surface-container mv-rounded-xl overflow-hidden mv-shadow-md d-flex flex-column"
           >
-            <div class="mv-relative mv-aspect-bc11a5 mv-w-full overflow-hidden mv-bg-surface-container-high">
+            <div class="movie-poster mv-relative mv-aspect-bc11a5 mv-w-full overflow-hidden mv-bg-surface-container-high">
               <img
-                class="mv-w-full h-100 mv-object-cover mv-group-hover-scale-105 mv-transition-transform mv-duration-500"
+                class="mv-w-full h-100 mv-object-cover"
                 :src="movie.poster_image || movie.thumbnail_image || '/frontend/favicon.png'"
                 :alt="`${movie.name} poster`"
                 loading="lazy"
               />
+              <router-link
+                class="play-overlay"
+                :to="playerLink(movie)"
+                :aria-label="`Play ${movie.name}`"
+              >
+                <span class="play-icon bi bi-play-fill" aria-hidden="true"></span>
+              </router-link>
               <span
                 v-if="movie.imdb_rating"
                 class="mv-absolute mv-top-2 mv-left-2 d-inline-flex align-items-center mv-gap-0p5 mv-px-1p5 mv-py-0p5 mv-rounded mv-bg-surface-container-lowest_80 mv-backdrop-blur-sm mv-text-tertiary mv-font-label-sm mv-text-label-sm"
@@ -42,14 +48,14 @@
             </div>
             <div class="movie-card-content d-flex flex-column mv-flex-1 justify-content-between">
               <div>
-                <h2 class="mv-font-title-md mv-text-title-md mv-text-on-surface mv-font-bold text-truncate mv-group-hover-text-primary mv-transition-colors">{{ movie.name }}</h2>
+                <h2 class="mv-font-title-md mv-text-title-md mv-text-on-surface mv-font-bold text-truncate">{{ movie.name }}</h2>
                 <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant text-truncate mb-0">{{ genreLine(movie) || movie.language || 'Movie' }}</p>
                 <p class="mv-font-label-sm mv-text-label-sm mv-text-tertiary mb-0 mt-2">
                   {{ remainingDaysLabel(movie) }}
                 </p>
               </div>
             </div>
-          </router-link>
+          </article>
         </div>
         <div v-else class="mv-bg-surface-container-low mv-rounded-xl mv-p-space-xl text-center">
           <h2 class="mv-font-title-md mv-text-title-md mv-font-bold mv-text-on-surface">Your library is empty</h2>
@@ -145,6 +151,13 @@ export default {
       const days = Number(movie.rental_remaining_days);
       return `${days} day${days === 1 ? '' : 's'} remaining`;
     },
+    playerLink(movie) {
+      return {
+        name: 'movie-player',
+        params: { id: movie.id },
+        query: { type: 'movie', from: 'my-movies' },
+      };
+    },
   },
 };
 </script>
@@ -160,6 +173,62 @@ export default {
   min-height: 6rem;
   gap: 0.5rem;
   padding: 1rem;
+}
+
+.movie-poster img {
+  transition: transform 0.45s ease;
+}
+
+.movie-card:hover .movie-poster img {
+  transform: scale(1.05);
+}
+
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  text-decoration: none;
+  transition: opacity 0.25s ease;
+}
+
+.movie-card:hover .play-overlay,
+.movie-card:focus-within .play-overlay {
+  opacity: 1;
+}
+
+.play-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 5.5rem;
+  height: 5.5rem;
+  border-radius: 50%;
+  background: rgba(8, 125, 244, 0.92);
+  color: #fff;
+  font-size: 3.25rem;
+  line-height: 1;
+  padding-left: 0.3rem;
+  box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.35);
+}
+
+@media (hover: none) {
+  .play-overlay {
+    opacity: 1;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 55%);
+    align-items: flex-end;
+    padding-bottom: 0.75rem;
+  }
+
+  .play-icon {
+    width: 3.25rem;
+    height: 3.25rem;
+    font-size: 2rem;
+  }
 }
 
 .library-pagination {

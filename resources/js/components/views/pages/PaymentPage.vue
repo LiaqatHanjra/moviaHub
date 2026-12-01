@@ -5,10 +5,10 @@
       <section class="mv-w-full mv-max-w-5xl mx-auto mv-px-margin-mobile mv-sm-px-margin mv-py-space-xl">
         <router-link
           v-if="movie"
-          :to="`/movie/${movie.id}`"
+          :to="detailPath"
           class="mv-text-primary mv-font-label-md mv-text-label-md"
         >
-          &larr; Back to movie
+          &larr; Back to {{ movie.type === 'tvshow' ? 'series' : 'movie' }}
         </router-link>
 
         <p v-if="isLoading" class="mv-py-space-xl mv-text-on-surface-variant">Loading your order...</p>
@@ -69,7 +69,7 @@
               />
               <div>
                 <h3 class="mv-font-title-md mv-text-title-md mv-font-bold mv-text-on-surface">{{ movie.name }}</h3>
-                <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mb-0">Digital movie rental</p>
+                <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mb-0">Digital rental</p>
               </div>
             </div>
             <div class="d-flex justify-content-between mv-pt-space-md mv-font-body-md mv-text-body-md">
@@ -161,6 +161,13 @@ export default {
         && this.selectedMethod === 'stripe'
       );
     },
+    detailPath() {
+      if (!this.movie) {
+        return '/movies';
+      }
+
+      return this.movie.type === 'tvshow' ? `/series/${this.movie.id}` : `/movie/${this.movie.id}`;
+    },
   },
   watch: {
     '$route.query.movie_id': {
@@ -183,11 +190,18 @@ export default {
         return;
       }
 
+      const type = this.$route.query.type === 'tvshow' ? 'tvshow' : 'movie';
+
       try {
-        const response = await axios.get(`/api/movies/${encodeURIComponent(movieId)}`);
+        const response = await axios.get(
+          type === 'tvshow'
+            ? `/api/tvshows/${encodeURIComponent(movieId)}`
+            : `/api/movies/${encodeURIComponent(movieId)}`,
+          type === 'tvshow' ? { params: { summary: 1 } } : undefined
+        );
         this.movie = response.data?.data || null;
-        if (!this.movie || this.movie.type !== 'movie') {
-          throw new Error('The selected movie could not be loaded.');
+        if (!this.movie || this.movie.type !== type) {
+          throw new Error('The selected title could not be loaded.');
         }
       } catch (error) {
         this.errorMessage = error.response?.data?.message || error.message || 'Unable to load this movie checkout.';

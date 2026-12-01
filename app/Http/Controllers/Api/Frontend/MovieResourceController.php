@@ -29,9 +29,11 @@ class MovieResourceController extends Controller
             ], 404);
         }
         $movieIds = EntertainmentGenres::where('genre_id', $genre->id)->pluck('entertainment_id')->toArray();
-        $actionMovies = Entertainment::whereIn('id', $movieIds)->where('status', 1);
-
-        $actionMovies = $actionMovies->paginate(10);
+        $actionMovies = Entertainment::whereIn('id', $movieIds)
+            ->where('type', 'movie')
+            ->where('status', 1)
+            ->orderByDesc('id')
+            ->paginate(10);
         $moviesResource = MovieResource::collection($actionMovies);
 
         return response()->json([
@@ -121,9 +123,11 @@ class MovieResourceController extends Controller
             ], 404);
         }
         $movieIds = EntertainmentGenres::where('genre_id', $genre->id)->pluck('entertainment_id')->toArray();
-        $horrorMovies = Entertainment::whereIn('id', $movieIds)->where('status', 1);
-
-        $horrorMovies = $horrorMovies->paginate(10);
+        $horrorMovies = Entertainment::whereIn('id', $movieIds)
+            ->where('type', 'movie')
+            ->where('status', 1)
+            ->orderByDesc('id')
+            ->paginate(10);
         $moviesResource = MovieResource::collection($horrorMovies);
 
         return response()->json([
@@ -393,6 +397,18 @@ class MovieResourceController extends Controller
             ->get(['id', 'name', 'season_id', 'episode_number', 'poster_url', 'description', 'short_desc']);
 
         $data = (new SeriesSummaryResource($series))->resolve();
+        $user = getApiUser();
+        $purchase = $user
+            ? \App\Models\UserMovies::active()->where('user_id', $user->id)->where('movie_id', $series->id)->first()
+            : null;
+        $data['is_purchased'] = (bool) $purchase;
+        $data['requires_purchase'] = strtolower((string) $series->movie_access) !== 'free';
+        $data['wallet_balance'] = $user
+            ? (float) \App\Models\UserWallet::where('user_id', $user->id)->value('balance')
+            : 0;
+        $data['rental_price'] = (float) config('services.stripe.movie_rental_price', 50);
+        $data['stripe_minimum_charge'] = (float) config('services.stripe.minimum_charge', 150);
+        $data['currency'] = strtoupper((string) config('services.stripe.currency', 'pkr'));
         $data['episodes'] = $episodes->map(fn ($episode) => [
             'id' => $episode->id,
             'name' => $episode->name,

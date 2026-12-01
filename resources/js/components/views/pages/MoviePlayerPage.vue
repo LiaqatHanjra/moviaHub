@@ -9,7 +9,7 @@
               class="mv-text-on-surface-variant mv-hover-text-primary d-inline-flex align-items-center mv-gap-space-xs text-decoration-none"
             >
               <span class="bi bi-arrow-left"></span>
-              {{ isEpisode ? 'Series details' : 'Movie details' }}
+              {{ backLabel }}
             </router-link>
             <span v-if="movie" class="mv-font-title-md mv-text-title-md mv-font-bold mv-text-on-surface">
               {{ movie.name }}
@@ -51,7 +51,7 @@
         <p v-if="isLoading" class="mv-py-space-xl mv-text-on-surface-variant">Loading video...</p>
         <div v-else-if="errorMessage" class="mv-py-space-xl" role="alert">
           <p class="mv-text-on-surface-variant">{{ errorMessage }}</p>
-          <router-link :to="detailsPath" class="mv-text-primary">Back to {{ isEpisode ? 'series' : 'movie' }} details</router-link>
+          <router-link :to="detailsPath" class="mv-text-primary">Back to {{ backLabel.toLowerCase() }}</router-link>
         </div>
         <div v-else-if="movie" class="d-flex flex-column mv-gap-space-md">
           <div class="player-shell" ref="playerShell">
@@ -187,7 +187,18 @@ export default {
       return this.$route.name === 'episode-player';
     },
     detailsPath() {
+      if (this.$route.query.from === 'my-movies') {
+        return '/my-movies';
+      }
+
       return this.isEpisode ? `/series/${this.$route.params.seriesId}` : `/movie/${this.$route.params.id}`;
+    },
+    backLabel() {
+      if (this.$route.query.from === 'my-movies') {
+        return 'My movies';
+      }
+
+      return this.isEpisode ? 'Series details' : 'Movie details';
     },
     playbackMode() {
       return this.isEpisode || this.$route.query.type === 'movie' ? 'movie' : 'trailer';

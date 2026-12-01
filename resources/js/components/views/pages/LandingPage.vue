@@ -222,7 +222,10 @@
         </section>
 
         <!-- Action and Horror Movies -->
-        <section class="d-flex flex-column mv-gap-space-lg">
+        <section
+          class="latest-catalog-section d-flex flex-column mv-gap-space-lg"
+          :class="{ 'is-replaced-by-mobile-results': mobileResultMode }"
+        >
           <!-- Section Header -->
           <div class="d-flex flex-column align-items-start mv-gap-space-sm flex-sm-row align-items-sm-end justify-content-sm-between">
             <div class="d-flex flex-column mv-gap-space-xs">
@@ -1107,7 +1110,8 @@ export default {
 
 @media (max-width: 767.98px) {
     .desktop-landing-hero,
-    .desktop-genre-section {
+    .desktop-genre-section,
+    .latest-catalog-section.is-replaced-by-mobile-results {
         display: none !important;
     }
 

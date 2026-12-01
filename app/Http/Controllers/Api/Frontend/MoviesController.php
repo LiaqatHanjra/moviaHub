@@ -29,11 +29,13 @@ class MoviesController extends Controller
             'per_page' => 'sometimes|integer|min:1|max:100',
         ]);
         $user = getApiUser();
-        $movieList = Entertainment::where('status', 1);
-
-
-        $movieList = $movieList->where('status', 1)
-            ->whereDate('release_date', '<=', Carbon::now())
+        $movieList = Entertainment::query()
+            ->where('type', 'movie')
+            ->where('status', 1)
+            ->where(function ($query) {
+                $query->whereNull('release_date')
+                    ->orWhereDate('release_date', '<=', Carbon::now());
+            })
             ->with([
                 'entertainmentGenerMappings',
                 'entertainmentReviews',
@@ -60,7 +62,7 @@ class MoviesController extends Controller
             $actorId = $request->actor_id;
             $movieList->whereHas('entertainmentTalentMappings', function ($query) use ($actorId) {
                 $query->where('talent_id', $actorId);
-            })->where('type', 'movie');
+            });
         }
 
         if ($request->filled('language')) {
@@ -76,8 +78,7 @@ class MoviesController extends Controller
         }
 
         $movies = $movieList->distinct('id')
-            ->orderBy('release_date', 'desc')
-            ->orderBy('id', 'desc')
+            ->orderByDesc('id')
             ->paginate((int) $request->input('per_page', 20));
 
         $responseData = MovieResource::collection($movies);
@@ -98,11 +99,13 @@ class MoviesController extends Controller
 
     public function searchMovies(Request $request)
     {
-        $movieList = Entertainment::where('status', 1);
-
-
-        $movieList = $movieList->where('status', 1)
-            ->whereDate('release_date', '<=', Carbon::now())
+        $movieList = Entertainment::query()
+            ->where('type', 'movie')
+            ->where('status', 1)
+            ->where(function ($query) {
+                $query->whereNull('release_date')
+                    ->orWhereDate('release_date', '<=', Carbon::now());
+            })
             ->with([
                 'entertainmentGenerMappings',
                 'entertainmentReviews',
@@ -129,7 +132,7 @@ class MoviesController extends Controller
             $actorId = $request->actor_id;
             $movieList->whereHas('entertainmentTalentMappings', function ($query) use ($actorId) {
                 $query->where('talent_id', $actorId);
-            })->where('type', 'movie');
+            });
         }
 
         if ($request->filled('language')) {
@@ -137,7 +140,7 @@ class MoviesController extends Controller
         }
 
         $movies = $movieList->distinct('id')
-            ->orderBy('release_date', 'desc')
+            ->orderByDesc('id')
             ->limit(20)
             ->get();
 

@@ -57,7 +57,7 @@ class PaymentController extends Controller
         } else {
             $movie = Entertainment::query()
                 ->whereKey($validated['movie_id'])
-                ->where('type', 'movie')
+                ->whereIn('type', ['movie', 'tvshow'])
                 ->where('status', true)
                 ->firstOrFail();
             if (strtolower((string) $movie->movie_access) === 'free') {
@@ -94,7 +94,8 @@ class PaymentController extends Controller
                 : 'Movie rental: ' . $movie->name;
             $metadata['movie_id'] = (string) $movie->id;
             $successUrl = url('/payment/success?session_id={CHECKOUT_SESSION_ID}');
-            $cancelUrl = url('/movie/' . $movie->id . '?payment=cancelled');
+            $detailPath = $movie->type === 'tvshow' ? '/series/' : '/movie/';
+            $cancelUrl = url($detailPath . $movie->id . '?payment=cancelled');
         }
 
         if ($amountMinor < 1) {
@@ -148,7 +149,7 @@ class PaymentController extends Controller
         $user = $request->user();
         $movie = Entertainment::query()
             ->whereKey($validated['movie_id'])
-            ->where('type', 'movie')
+            ->whereIn('type', ['movie', 'tvshow'])
             ->where('status', true)
             ->firstOrFail();
         if (strtolower((string) $movie->movie_access) === 'free') {
