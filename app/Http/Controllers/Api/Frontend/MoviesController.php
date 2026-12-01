@@ -32,10 +32,6 @@ class MoviesController extends Controller
         $movieList = Entertainment::query()
             ->where('type', 'movie')
             ->where('status', 1)
-            ->where(function ($query) {
-                $query->whereNull('release_date')
-                    ->orWhereDate('release_date', '<=', Carbon::now());
-            })
             ->with([
                 'entertainmentGenerMappings',
                 'entertainmentReviews',
@@ -102,10 +98,6 @@ class MoviesController extends Controller
         $movieList = Entertainment::query()
             ->where('type', 'movie')
             ->where('status', 1)
-            ->where(function ($query) {
-                $query->whereNull('release_date')
-                    ->orWhereDate('release_date', '<=', Carbon::now());
-            })
             ->with([
                 'entertainmentGenerMappings',
                 'entertainmentReviews',
@@ -187,7 +179,6 @@ class MoviesController extends Controller
             ->select('entertainments.*')
             ->with('entertainmentGenerMappings', 'plan', 'entertainmentReviews', 'entertainmentTalentMappings', 'season', 'episode')
             ->where('type', 'tvshow')
-            ->whereDate('release_date', '<=', Carbon::now())
             ->whereHas('episode')
             ->where('status', 1);
 
@@ -239,7 +230,6 @@ class MoviesController extends Controller
             ->select('entertainments.*')
             ->with('entertainmentGenerMappings', 'plan', 'entertainmentReviews', 'entertainmentTalentMappings', 'season', 'episode')
             ->where('type', 'tvshow')
-            ->whereDate('release_date', '<=', Carbon::now())
             ->whereHas('episode')
             ->where('status', 1);
 
@@ -266,7 +256,7 @@ class MoviesController extends Controller
         }
 
         $tvshows = $tvshowList->groupBy('entertainments.id')
-            ->orderBy('release_date', 'desc')
+            ->orderBy('id', 'desc')
             ->limit(20)
             ->get();
 

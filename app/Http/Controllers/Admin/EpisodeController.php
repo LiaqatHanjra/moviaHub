@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use App\Models\Episode;
 use App\Models\Season;
 use App\Models\Plan;
@@ -62,26 +63,22 @@ class EpisodeController extends Controller
             'duration' => 'nullable|string|max:50',
             'entertainment_id' => 'required|exists:entertainments,id',
             'video_quality_url' => 'nullable',
-            'IMDb_rating' => 'nullable',
         ]);
 
         if ($request->hasFile('poster_url')) {
-            $path = $request->file('poster_url')->store('episodes', 's3');
-            $spacesConfig = config('filesystems.disks.s3');
-            $poster_url_value = $spacesConfig['url'] . '/' . $path;
-        }else{
+            $poster_url_value = $this->storeEpisodePoster($request->file('poster_url'));
+        } else {
             $poster_url_value = $request->existing_poster_url ?? $request->poster_url;
         }
 
         $episode = Episode::create(array_merge(
-    $request->only([
+        $request->only([
                 'name',
                 'tmdb_id',
                 'season_id',
                 'entertainment_id',
                 'description',
                 'short_desc',
-                'IMDb_rating',
                 'duration',
                 'release_date',
                 'status',
@@ -92,8 +89,10 @@ class EpisodeController extends Controller
             ]
         ));
 
-        // Check if we should return to TV show edit page
         $returnToTvShow = session()->pull('episode_return_to_tvshow');
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Episode saved successfully.']);
+        }
         if ($returnToTvShow) {
             return redirect()->route('admin.tvshows.edit', $returnToTvShow)
                 ->with('success', 'Episode created successfully.');
@@ -145,7 +144,6 @@ class EpisodeController extends Controller
             'trailer_url' => 'nullable',
             'release_date' => 'nullable|date',
             'duration' => 'nullable|string|max:50',
-            'IMDb_rating' => 'nullable',
             'uploaded_trailer_data' => 'nullable|string',
             'uploaded_video_data' => 'nullable|string',
         ]);
@@ -161,9 +159,6 @@ class EpisodeController extends Controller
             $episode->trailer_url_type = $request->trailer_url_type;
 
             if ($request->trailer_url_type === 'Local') {
-                // For Local type, check if file was uploaded via presigned URL
-                // The file data should already be saved in the database via uploadComplete method
-                // If session data exists, it means file was uploaded but not yet processed
                 $sessionKey = 'uploaded_trailer_' . $id;
                 if (session()->has($sessionKey)) {
                     $fileData = session($sessionKey);
@@ -181,45 +176,19 @@ class EpisodeController extends Controller
         }
 
         if ($request->hasFile('poster_url')) {
-            if ($episode->poster_url) {
-                $url = $episode->poster_url;
-                if (strpos($url, 'tmdb.org') !== false) {
-                }
-                elseif (strpos($url, 'backblazeb2.com') !== false) {
-                    $parsed = parse_url($url, PHP_URL_PATH);
-                    $oldPath = ltrim($parsed, '/');
-
-                    if (!empty($oldPath)) {
-                        try {
-                            if (Storage::disk('s3')->exists($oldPath)) {
-                                Storage::disk('s3')->delete($oldPath);
-                            }
-                        } catch (\Exception $e) {
-                        }
-                    }
-                }
-                else {
-                    $parsed = parse_url($url, PHP_URL_PATH);
-                    $oldPath = ltrim($parsed, '/');
-
-                    if (!empty($oldPath)) {
-                        try {
-                            if (Storage::disk('public')->exists($oldPath)) {
-                                Storage::disk('public')->delete($oldPath);
-                            }
-                        } catch (\Exception $e) {
-                        }
-                    }
+            $oldKey = $this->episodePosterKey($episode->poster_url);
+            if ($oldKey) {
+                try {
+                    Storage::disk('s3')->delete($oldKey);
+                } catch (\Exception $e) {
+                    Log::warning('Unable to delete the previous episode poster: ' . $e->getMessage());
                 }
             }
-            $path = $request->file('poster_url')->store('episodes', 's3');
-            $spacesConfig = config('filesystems.disks.s3');
-            $episode->poster_url = $spacesConfig['url'] . '/' . $path;
+
+            $episode->poster_url = $this->storeEpisodePoster($request->file('poster_url'));
         } else {
-            // Use existing poster URL if no new file uploaded
             $episode->poster_url = $request->existing_poster_url ?? $episode->poster_url;
         }
-        $episode->IMDb_rating = $request->IMDb_rating ?? $episode->IMDb_rating;
         $episode->save();
 
         // Handle video file upload
@@ -248,6 +217,10 @@ class EpisodeController extends Controller
         if (!$returnToTvShow) {
             // Check if coming from upload flow
             $returnToTvShow = session()->pull('episode_upload_return_to_tvshow');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Episode updated successfully.']);
         }
 
         if ($returnToTvShow) {
@@ -467,5 +440,34 @@ class EpisodeController extends Controller
         return response()->json(['status' => $episode->status, 'message' => 'Status updated successfully']);
     }
 
+    private function storeEpisodePoster(UploadedFile $file): string
+    {
+        $path = Storage::disk('s3')->putFileAs('episodes', $file, $file->hashName(), [
+            'visibility' => 'public',
+        ]);
+
+        if ($path === false) {
+            throw new \RuntimeException('Unable to store the episode poster.');
+        }
+
+        return Storage::disk('s3')->url($path);
+    }
+
+    private function episodePosterKey(?string $url): ?string
+    {
+        if (!$url || !str_contains($url, 'backblazeb2.com')) {
+            return null;
+        }
+
+        $path = ltrim((string) parse_url($url, PHP_URL_PATH), '/');
+        $bucket = trim((string) config('filesystems.disks.s3.bucket'), '/');
+        $friendlyPrefix = 'file/' . $bucket . '/';
+
+        if (str_starts_with($path, $friendlyPrefix)) {
+            return substr($path, strlen($friendlyPrefix));
+        }
+
+        return $path !== '' ? $path : null;
+    }
 
 }

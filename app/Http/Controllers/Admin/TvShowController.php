@@ -165,6 +165,13 @@ class TvShowController extends Controller
             'countries' => 'nullable|array',
         ]);
         if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $validator->errors()->first(),
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
             return redirect()->back()->withErrors($validator)->withInput();
         }
         $poster_url_value = null;
@@ -189,7 +196,7 @@ class TvShowController extends Controller
         }
 
         $tvshow = Entertainment::create(array_merge(
-    $request->only([
+       $request->only([
                 'name',
                 'tmdb_id',
                 'description',
@@ -250,6 +257,10 @@ class TvShowController extends Controller
             }
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'TV show saved successfully.']);
+        }
+
         return redirect()->route('admin.tvshows.upload', ['id' => $tvshow->id]);
     }
 
@@ -305,6 +316,13 @@ class TvShowController extends Controller
             'status' => 'nullable|boolean',
         ]);
         if ($validator->fails()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => $validator->errors()->first(),
+                    'errors' => $validator->errors(),
+                ], 422);
+            }
+
             return redirect()->back()->withErrors($validator)->withInput();
         }
         // Handle trailer_url (file or url)
@@ -445,6 +463,10 @@ class TvShowController extends Controller
                     'country_id' => $country
                 ]);
             }
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'TV show updated successfully.']);
         }
 
         return redirect()->route('admin.tvshows.index')->with('success', 'TV Show updated successfully.');

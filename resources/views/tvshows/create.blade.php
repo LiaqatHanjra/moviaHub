@@ -131,7 +131,7 @@
                                     <label for="genres" class="form-label fw-bold">Genres</label>
                                     <fieldset class="form-icon-group left-icon position-relative">
                                         <select name="genres[]"
-                                            class="form-select select2 ps-2 @error('genres') is-invalid @enderror" multiple required>
+                                            class="form-select select2 ps-2 @error('genres') is-invalid @enderror" multiple>
                                             <option value="" disabled>--Select Genre--</option>
                                             @foreach ($genres as $genre)
                                                 <option value="{{ $genre->id }}"
@@ -231,7 +231,7 @@
                                     <label for="actors" class="form-label fw-bold">Actors</label>
                                     <fieldset class="form-icon-group left-icon position-relative">
                                         <select name="actors[]"
-                                            class="form-select select2 ps-2 @error('actors') is-invalid @enderror" multiple required>
+                                            class="form-select select2 ps-2 @error('actors') is-invalid @enderror" multiple>
                                             <option value="" disabled>--Select Actor--</option>
                                             @foreach ($actors as $actor)
                                                 <option value="{{ $actor->id }}"
@@ -250,7 +250,7 @@
                                     <label for="directors" class="form-label fw-bold">Directors</label>
                                     <fieldset class="form-icon-group left-icon position-relative">
                                         <select name="directors[]"
-                                            class="form-select select2 ps-2 @error('directors') is-invalid @enderror" multiple required>
+                                            class="form-select select2 ps-2 @error('directors') is-invalid @enderror" multiple>
                                             <option value="" disabled>--Select Director--</option>
                                             @foreach ($directors as $director)
                                                 <option value="{{ $director->id }}"
@@ -418,29 +418,8 @@
                 return false;
             }
 
-            // Disable submit button during submission
-            const buttons = this.querySelectorAll('button[type="submit"]');
-            buttons.forEach(function(btn) {
-                btn.disabled = true;
-                btn.dataset.originalText = btn.innerHTML;
-                btn.innerHTML = 'Processing...';
-            });
-        });
-
-        // Form submit handling
-        document.addEventListener('DOMContentLoaded', function() {
-            const form = document.querySelector('form');
-            if (form) {
-                form.addEventListener('submit', function(e) {
-                    // Change button text to "Processing..." and disable it
-                    const saveBtn = document.getElementById('save-btn');
-                    if (saveBtn) {
-                        saveBtn.textContent = 'Processing...';
-                        saveBtn.disabled = true;
-                        console.log('Button text changed to Processing...');
-                    }
-                });
-            }
+            e.preventDefault();
+            window.submitFormAndReset(this);
         });
     </script>
 @endsection

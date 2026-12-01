@@ -499,12 +499,8 @@
                     return false;
                 }
 
-                const buttons = this.querySelectorAll('button[type="submit"]');
-                buttons.forEach(function(btn) {
-                    btn.disabled = true;
-                    btn.dataset.originalText = btn.innerHTML;
-                    btn.innerHTML = 'Processing...';
-                });
+                e.preventDefault();
+                window.submitFormAndReset(this);
             });
 
             // Monitor form inputs for changes

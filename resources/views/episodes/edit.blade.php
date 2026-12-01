@@ -38,7 +38,7 @@
                                         <input type="file" name="poster_url" id="poster_url" accept="image/*"
                                             style="display:none;" placeholder="Select poster image">
                                         @if($episode->poster_url)
-                                            <input type="hidden" name="poster_url" value="{{ $episode->poster_url }}">
+                                            <input type="hidden" name="existing_poster_url" value="{{ $episode->poster_url }}">
                                         @endif
                                     </label>
                                     @error('poster_url')
@@ -385,12 +385,8 @@
                 e.preventDefault();
                 return false;
             }
-            const buttons = this.querySelectorAll('button[type="submit"]');
-            buttons.forEach(function(btn) {
-                btn.disabled = true;
-                btn.dataset.originalText = btn.innerHTML;
-                btn.innerHTML = 'Processing...';
-            });
+            e.preventDefault();
+            window.submitFormAndReset(this);
         });
 
         // Initialize on page load

@@ -35,14 +35,9 @@ class TvShowController extends Controller
             });
         }
 
-        $episodes = $episodeList->orderBy('release_date', 'desc')->paginate(10);
+        $episodes = $episodeList->orderBy('id', 'desc')->paginate(10);
 
         $responseData = EpisodesResource::collection($episodes);
-        //     $episodes->map(function ($episode) use ($user_id) {
-        //         return new EpisodeResource($episode, $user_id);
-        //     })
-        // );
-
 
         return response()->json([
             'status' => true,
@@ -94,8 +89,6 @@ class TvShowController extends Controller
             ->select('entertainments.*')
             ->with('entertainmentGenerMappings', 'plan', 'entertainmentReviews', 'entertainmentTalentMappings', 'season', 'episode')
             ->where('type', 'tvshow')
-
-            ->whereDate('release_date', '<=', Carbon::now())
             ->whereHas('episode')
             ->where('status', 1);
         $topRatedQuery = (clone $tvshowList)->where('imdb_rating', '>=', 8);
@@ -121,9 +114,6 @@ class TvShowController extends Controller
             ->select('entertainments.*')
             ->with('entertainmentGenerMappings', 'plan', 'entertainmentReviews', 'entertainmentTalentMappings', 'season', 'episode')
             ->where('type', 'tvshow')
-
-            ->whereDate('release_date', '<=', Carbon::now())
-            ->whereHas('episode')
             ->where('status', 1);
 
         $topRatedQuery = (clone $tvshowList)->where('imdb_rating', '>=', 9);
@@ -149,9 +139,6 @@ class TvShowController extends Controller
             ->select('entertainments.*')
             ->with('entertainmentGenerMappings', 'plan', 'entertainmentReviews', 'entertainmentTalentMappings', 'season', 'episode')
             ->where('type', 'tvshow')
-
-            ->whereDate('release_date', '<=', Carbon::now())
-            ->whereHas('episode')
             ->where('status', 1);
 
         $topRatedQuery = (clone $tvshowList)->where('imdb_rating', '>=', 9);

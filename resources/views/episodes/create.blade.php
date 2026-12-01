@@ -366,13 +366,8 @@
                 return;
             }
 
-            // Change button text to "Processing..." and disable it
-            const saveBtn = document.getElementById('save-btn');
-            if (saveBtn) {
-                saveBtn.textContent = 'Processing...';
-                saveBtn.disabled = true;
-                console.log('Button text changed to Processing...');
-            }
+            e.preventDefault();
+            window.submitFormAndReset(this);
         });
     </script>
 @endsection

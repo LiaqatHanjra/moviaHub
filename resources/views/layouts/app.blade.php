@@ -52,6 +52,84 @@
     <script src="{{ asset('backend/assets/js/main.js') }}"></script>
 
     @yield('scripts')
+    <script>
+        window.submitFormAndReset = async function (form) {
+            const button = form.querySelector('button[type="submit"]');
+            const originalText = button ? button.innerHTML : '';
+            if (button) {
+                button.disabled = true;
+                button.innerHTML = 'Processing...';
+            }
+
+            let notice = form.querySelector('.save-form-notice');
+            if (!notice) {
+                notice = document.createElement('div');
+                notice.className = 'save-form-notice alert mt-3';
+                notice.setAttribute('role', 'status');
+                form.insertBefore(notice, form.firstChild);
+            }
+            notice.className = 'save-form-notice alert mt-3';
+            notice.textContent = '';
+
+            try {
+                const response = await fetch(form.action, {
+                    method: 'POST',
+                    body: new FormData(form),
+                    headers: {
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
+                });
+                const data = await response.json().catch(function () { return {}; });
+                if (!response.ok) {
+                    const errors = data.errors ? Object.values(data.errors).flat().join(' ') : '';
+                    notice.classList.add('alert-danger');
+                    notice.textContent = errors || data.message || 'Unable to save. Please check the form.';
+                    return;
+                }
+
+                clearSavedForm(form);
+                notice.classList.add('alert-success');
+                notice.textContent = data.message || 'Saved successfully.';
+            } catch (error) {
+                notice.classList.add('alert-danger');
+                notice.textContent = 'Unable to save. Please try again.';
+            } finally {
+                if (button) {
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
+            }
+        };
+
+        function clearSavedForm(form) {
+            const keep = ['_token', '_method', 'entertainment_id', 'tvshow_id'];
+            form.querySelectorAll('input, textarea, select').forEach(function (field) {
+                if (keep.indexOf(field.name) !== -1) {
+                    return;
+                }
+                if (field.type === 'checkbox' || field.type === 'radio') {
+                    field.checked = field.defaultChecked;
+                    return;
+                }
+                if (field.type === 'file') {
+                    field.value = '';
+                    return;
+                }
+                field.value = '';
+            });
+            form.querySelectorAll('img[id$="_preview"]').forEach(function (img) {
+                img.removeAttribute('src');
+                img.style.display = 'none';
+            });
+            form.querySelectorAll('[id$="_placeholder"]').forEach(function (placeholder) {
+                placeholder.style.display = '';
+            });
+            if (window.jQuery) {
+                window.jQuery(form).find('select.select2').val(null).trigger('change');
+            }
+        }
+    </script>
 </body>
 
 </html>

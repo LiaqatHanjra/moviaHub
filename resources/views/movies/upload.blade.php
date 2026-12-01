@@ -22,8 +22,8 @@
                                 <div class="mb-3">
                                     <label for="trailer_url_type" class="form-label fw-bold">Trailer URL Type</label>
                                     <fieldset class="form-icon-group left-icon position-relative">
-                                        <select name="trailer_url_type" id="trailer_url_type" class="form-select @error('trailer_url_type') is-invalid @enderror" required>
-                                            <option value="" disabled {{ !old('trailer_url_type', $movie->trailer_url_type) ? 'selected' : '' }}>Select URL Type</option>
+                                        <select name="trailer_url_type" id="trailer_url_type" class="form-select @error('trailer_url_type') is-invalid @enderror">
+                                            <option value="" {{ !old('trailer_url_type', $movie->trailer_url_type) ? 'selected' : '' }}>Select URL Type</option>
                                             <option value="HSL" {{ old('trailer_url_type', $movie->trailer_url_type) == 'HSL' ? 'selected' : '' }}>HSL</option>
                                             <option value="URL" {{ old('trailer_url_type', $movie->trailer_url_type) == 'URL' ? 'selected' : '' }}>URL</option>
                                             <option value="Local" {{ old('trailer_url_type', $movie->trailer_url_type) == 'Local' ? 'selected' : '' }}>Local</option>
@@ -75,8 +75,8 @@
                                 <div class="mb-3">
                                     <label for="video_upload_type" class="form-label fw-bold">Movie URL Type</label>
                                     <fieldset class="form-icon-group left-icon position-relative">
-                                        <select name="video_upload_type" id="video_upload_type" class="form-select @error('video_upload_type') is-invalid @enderror" required>
-                                            <option value="" disabled {{ !old('video_upload_type', $movie->video_url_type) ? 'selected' : '' }}>Select URL Type</option>
+                                        <select name="video_upload_type" id="video_upload_type" class="form-select @error('video_upload_type') is-invalid @enderror">
+                                            <option value="" {{ !old('video_upload_type', $movie->video_url_type) ? 'selected' : '' }}>Select URL Type</option>
                                             <option value="HSL" {{ old('video_upload_type', $movie->video_url_type) == 'HSL' ? 'selected' : '' }}>HSL</option>
                                             <option value="URL" {{ old('video_upload_type', $movie->video_url_type) == 'URL' ? 'selected' : '' }}>URL</option>
                                             <option value="Cloud" {{ old('video_upload_type', $movie->video_url_type) == 'Cloud' ? 'selected' : '' }}>Cloud</option>
@@ -447,7 +447,7 @@
                 } else if (this.value) {
                     trailerUrlContainer.style.display = 'block';
                     trailerUrlInput.disabled = false;
-                    trailerUrlInput.required = true;
+                    trailerUrlInput.required = false;
                     trailerUrlInput.setAttribute('name', 'trailer_url');
                 }
                 // Clear existing hidden file path input if switching types
@@ -496,7 +496,7 @@
                 } else if (this.value) {
                     videoUrlContainer.style.display = 'block';
                     videoUrlInput.disabled = false;
-                    videoUrlInput.required = true;
+                    videoUrlInput.required = false;
                     videoUrlInput.setAttribute('name', 'video_url_input');
                 }
                 // Clear existing hidden file path input and invalid value if switching types
@@ -603,12 +603,12 @@
                 let videoProvided = false;
                 if (videoType === 'Local') {
                     videoProvided = hiddenVideoPath && hiddenVideoPath.value;
-                } else if (videoType === 'URL' || videoType === 'HSL') {
+                } else if (videoType === 'URL' || videoType === 'HSL' || videoType === 'Cloud') {
                     videoProvided = videoUrlInput && videoUrlInput.value;
                 }
                 if (!trailerProvided && !videoProvided) {
                     e.preventDefault();
-                    alert('Please provide at least a trailer or a video.');
+                    alert('Add a movie or a trailer. A trailer is not required when the movie is uploaded.');
                     return false;
                 }
 

@@ -81,8 +81,10 @@ class SeasonController extends Controller
         $season->entertainment_id = $request->tvshow_id;
         $season->save();
 
-        // Check if we should return to TV show edit page
         $returnToTvShow = session()->pull('season_return_to_tvshow');
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Season saved successfully.']);
+        }
         if ($returnToTvShow) {
             return redirect()->route('admin.tvshows.edit', $returnToTvShow)
                 ->with('success', 'Season created successfully.');
@@ -219,6 +221,10 @@ class SeasonController extends Controller
         if (!$returnToTvShow) {
             // Check if coming from upload flow
             $returnToTvShow = session()->pull('season_upload_return_to_tvshow');
+        }
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'Season updated successfully.']);
         }
 
         if ($returnToTvShow) {
