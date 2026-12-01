@@ -169,9 +169,9 @@ class TvShowController extends Controller
         }
         $poster_url_value = null;
         if ($request->hasFile('poster_url')) {
-            $path = $request->file('poster_url')->store('tvshows', 'spaces');
-            $spacesConfig = config('filesystems.disks.spaces');
-            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.digitaloceanspaces.com';
+            $path = $request->file('poster_url')->store('tvshows', 's3');
+            $spacesConfig = config('filesystems.disks.s3');
+            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.backblazeb2.com';
             $poster_url_value = $baseUrl . '/' . $path;
         }else{
             $poster_url_value = $request->poster_url;
@@ -180,9 +180,9 @@ class TvShowController extends Controller
         // Handle thumbnail_url (file or url)
         $thumbnail_url_value = null;
         if ($request->hasFile('thumbnail_url')) {
-            $path = $request->file('thumbnail_url')->store('tvshows', 'spaces');
-            $spacesConfig = config('filesystems.disks.spaces');
-            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.digitaloceanspaces.com';
+            $path = $request->file('thumbnail_url')->store('tvshows', 's3');
+            $spacesConfig = config('filesystems.disks.s3');
+            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.backblazeb2.com';
             $thumbnail_url_value = $baseUrl . '/' . $path;
         }else{
             $thumbnail_url_value = $request->thumbnail_url;
@@ -318,14 +318,14 @@ class TvShowController extends Controller
                 $url = $tvshow->poster_url;
                 if (strpos($url, 'tmdb.org') !== false) {
                 }
-                elseif (strpos($url, 'digitaloceanspaces.com') !== false) {
+                elseif (strpos($url, 'backblazeb2.com') !== false) {
                     $parsed = parse_url($url, PHP_URL_PATH);
                     $oldPath = ltrim($parsed, '/');
 
                     if (!empty($oldPath)) {
                         try {
-                            if (Storage::disk('spaces')->exists($oldPath)) {
-                                Storage::disk('spaces')->delete($oldPath);
+                            if (Storage::disk('s3')->exists($oldPath)) {
+                                Storage::disk('s3')->delete($oldPath);
                             }
                         } catch (\Exception $e) {
                         }
@@ -345,9 +345,9 @@ class TvShowController extends Controller
                     }
                 }
             }
-            $path = $request->file('poster_url')->store('tvshows', 'spaces');
-            $spacesConfig = config('filesystems.disks.spaces');
-            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.digitaloceanspaces.com';
+            $path = $request->file('poster_url')->store('tvshows', 's3');
+            $spacesConfig = config('filesystems.disks.s3');
+            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.backblazeb2.com';
             $tvshow->poster_url = $baseUrl . '/' . $path;
         }else{
             $tvshow->poster_url = $request->poster_url ?? $tvshow->poster_url;
@@ -358,14 +358,14 @@ class TvShowController extends Controller
                 $url = $tvshow->thumbnail_url;
                 if (strpos($url, 'tmdb.org') !== false) {
                 }
-                elseif (strpos($url, 'digitaloceanspaces.com') !== false) {
+                elseif (strpos($url, 'backblazeb2.com') !== false) {
                     $parsed = parse_url($url, PHP_URL_PATH);
                     $oldPath = ltrim($parsed, '/');
 
                     if (!empty($oldPath)) {
                         try {
-                            if (Storage::disk('spaces')->exists($oldPath)) {
-                                Storage::disk('spaces')->delete($oldPath);
+                            if (Storage::disk('s3')->exists($oldPath)) {
+                                Storage::disk('s3')->delete($oldPath);
                             }
                         } catch (\Exception $e) {
                         }
@@ -385,9 +385,9 @@ class TvShowController extends Controller
                     }
                 }
             }
-            $path = $request->file('thumbnail_url')->store('tvshows', 'spaces');
-            $spacesConfig = config('filesystems.disks.spaces');
-            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.digitaloceanspaces.com';
+            $path = $request->file('thumbnail_url')->store('tvshows', 's3');
+            $spacesConfig = config('filesystems.disks.s3');
+            $baseUrl = $spacesConfig['url'] ?? 'https://' . $spacesConfig['bucket'] . '.' . $spacesConfig['region'] . '.backblazeb2.com';
             $tvshow->thumbnail_url = $baseUrl . '/' . $path;
         }else{
             $tvshow->thumbnail_url = $request->thumbnail_url ?? $tvshow->thumbnail_url;
@@ -457,14 +457,14 @@ class TvShowController extends Controller
             $url = $tvshow->poster_url;
             if (strpos($url, 'tmdb.org') !== false) {
             }
-            elseif (strpos($url, 'digitaloceanspaces.com') !== false) {
+            elseif (strpos($url, 'backblazeb2.com') !== false) {
                 $parsed = parse_url($url, PHP_URL_PATH);
                 $oldPath = ltrim($parsed, '/');
 
                 if (!empty($oldPath)) {
                     try {
-                        if (Storage::disk('spaces')->exists($oldPath)) {
-                            Storage::disk('spaces')->delete($oldPath);
+                        if (Storage::disk('s3')->exists($oldPath)) {
+                            Storage::disk('s3')->delete($oldPath);
                         }
                     } catch (\Exception $e) {
                     }
@@ -489,14 +489,14 @@ class TvShowController extends Controller
             $url = $tvshow->thumbnail_url;
             if (strpos($url, 'tmdb.org') !== false) {
             }
-            elseif (strpos($url, 'digitaloceanspaces.com') !== false) {
+            elseif (strpos($url, 'backblazeb2.com') !== false) {
                 $parsed = parse_url($url, PHP_URL_PATH);
                 $oldPath = ltrim($parsed, '/');
 
                 if (!empty($oldPath)) {
                     try {
-                        if (Storage::disk('spaces')->exists($oldPath)) {
-                            Storage::disk('spaces')->delete($oldPath);
+                        if (Storage::disk('s3')->exists($oldPath)) {
+                            Storage::disk('s3')->delete($oldPath);
                         }
                     } catch (\Exception $e) {
                     }
@@ -608,7 +608,7 @@ class TvShowController extends Controller
                 fclose($out);
 
                 // Initialize S3 Client with config
-                $s3Config = config('filesystems.disks.spaces');
+                $s3Config = config('filesystems.disks.s3');
 
                 $s3Client = new S3Client([
                     'credentials' => [
@@ -624,13 +624,12 @@ class TvShowController extends Controller
                 $s3Path = 'tvshows/' . time() . '_' . $fileName;
                 $s3Url = $s3Client->getObjectUrl($s3Config['bucket'], $s3Path);
 
-                // Upload file to DigitalOcean Spaces
+                // Upload file to Backblaze B2
                 try {
                     $s3Client->putObject([
                         'Bucket' => $s3Config['bucket'],
                         'Key' => $s3Path,
                         'SourceFile' => $localPath,
-                        'ACL' => 'public-read',
                         'ContentType' => $chunk->getClientMimeType(),
                     ]);
 
@@ -661,7 +660,7 @@ class TvShowController extends Controller
                         'path' => $s3Url // Final S3 file URL
                     ]);
                 } catch (\Exception $e) {
-                    Log::error('Failed to upload file to Spaces: ' . $e->getMessage());
+                    Log::error('Failed to upload file to Backblaze B2: ' . $e->getMessage());
                     // Cleanup on failure
                     if (file_exists($localPath)) {
                         unlink($localPath);
@@ -679,7 +678,7 @@ class TvShowController extends Controller
                     } catch (\Exception $e) {
                         Log::error('Failed to remove temp directory after upload failure: ' . $e->getMessage());
                     }
-                    return response()->json(['success' => false, 'message' => 'Failed to upload file to Spaces: ' . $e->getMessage()], 500);
+                    return response()->json(['success' => false, 'message' => 'Failed to upload file to Backblaze B2: ' . $e->getMessage()], 500);
                 }
             }
 

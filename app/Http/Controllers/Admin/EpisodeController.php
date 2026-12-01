@@ -66,8 +66,8 @@ class EpisodeController extends Controller
         ]);
 
         if ($request->hasFile('poster_url')) {
-            $path = $request->file('poster_url')->store('episodes', 'spaces');
-            $spacesConfig = config('filesystems.disks.spaces');
+            $path = $request->file('poster_url')->store('episodes', 's3');
+            $spacesConfig = config('filesystems.disks.s3');
             $poster_url_value = $spacesConfig['url'] . '/' . $path;
         }else{
             $poster_url_value = $request->existing_poster_url ?? $request->poster_url;
@@ -185,14 +185,14 @@ class EpisodeController extends Controller
                 $url = $episode->poster_url;
                 if (strpos($url, 'tmdb.org') !== false) {
                 }
-                elseif (strpos($url, 'digitaloceanspaces.com') !== false) {
+                elseif (strpos($url, 'backblazeb2.com') !== false) {
                     $parsed = parse_url($url, PHP_URL_PATH);
                     $oldPath = ltrim($parsed, '/');
 
                     if (!empty($oldPath)) {
                         try {
-                            if (Storage::disk('spaces')->exists($oldPath)) {
-                                Storage::disk('spaces')->delete($oldPath);
+                            if (Storage::disk('s3')->exists($oldPath)) {
+                                Storage::disk('s3')->delete($oldPath);
                             }
                         } catch (\Exception $e) {
                         }
@@ -212,8 +212,8 @@ class EpisodeController extends Controller
                     }
                 }
             }
-            $path = $request->file('poster_url')->store('episodes', 'spaces');
-            $spacesConfig = config('filesystems.disks.spaces');
+            $path = $request->file('poster_url')->store('episodes', 's3');
+            $spacesConfig = config('filesystems.disks.s3');
             $episode->poster_url = $spacesConfig['url'] . '/' . $path;
         } else {
             // Use existing poster URL if no new file uploaded
@@ -269,8 +269,8 @@ class EpisodeController extends Controller
             if ($episode->poster_url) {
                 $parsed = parse_url($episode->poster_url, PHP_URL_PATH);
                 $oldPath = ltrim($parsed, '/');
-                if (!empty($oldPath) && Storage::disk('spaces')->exists($oldPath)) {
-                    Storage::disk('spaces')->delete($oldPath);
+                if (!empty($oldPath) && Storage::disk('s3')->exists($oldPath)) {
+                    Storage::disk('s3')->delete($oldPath);
                 }
             }
             $episode->delete();
@@ -358,7 +358,7 @@ class EpisodeController extends Controller
                 fclose($out);
 
                 // Initialize S3 Client with config
-                $s3Config = config('filesystems.disks.spaces');
+                $s3Config = config('filesystems.disks.s3');
 
                 $s3Client = new S3Client([
                     'credentials' => [
@@ -374,13 +374,12 @@ class EpisodeController extends Controller
                 $s3Path = 'episodes/' . time() . '_' . $fileName;
                 $s3Url = $s3Client->getObjectUrl($s3Config['bucket'], $s3Path);
 
-                // Upload file to DigitalOcean Spaces
+                // Upload file to Backblaze B2
                 try {
                     $s3Client->putObject([
                         'Bucket' => $s3Config['bucket'],
                         'Key' => $s3Path,
                         'SourceFile' => $localPath,
-                        'ACL' => 'public-read',
                         'ContentType' => $chunk->getClientMimeType(),
                     ]);
 
@@ -411,7 +410,7 @@ class EpisodeController extends Controller
                         'path' => $s3Url // Final S3 file URL
                     ]);
                 } catch (\Exception $e) {
-                    Log::error('Failed to upload file to Spaces: ' . $e->getMessage());
+                    Log::error('Failed to upload file to Backblaze B2: ' . $e->getMessage());
                     // Cleanup on failure
                     if (file_exists($localPath)) {
                         unlink($localPath);
@@ -429,7 +428,7 @@ class EpisodeController extends Controller
                     } catch (\Exception $e) {
                         Log::error('Failed to remove temp directory after upload failure: ' . $e->getMessage());
                     }
-                    return response()->json(['success' => false, 'message' => 'Failed to upload file to Spaces: ' . $e->getMessage()], 500);
+                    return response()->json(['success' => false, 'message' => 'Failed to upload file to Backblaze B2: ' . $e->getMessage()], 500);
                 }
             }
 
