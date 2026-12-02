@@ -51,7 +51,14 @@
                       </p>
                   </div>
                   <!-- Registration Form -->
-                  <form class="auth-w-full auth-flex auth-flex-col auth-gap-4" id="registerForm" onsubmit="event.preventDefault();">
+                  <form class="auth-w-full auth-flex auth-flex-col auth-gap-4" id="registerForm" @submit.prevent="register">
+                      <p
+                          v-if="errorMessage && !hasFieldErrors()"
+                          class="auth-text-error auth-font-body-sm auth-text-body-sm"
+                          role="alert"
+                      >
+                          {{ errorMessage }}
+                      </p>
                       <!-- Field: Full Name -->
                       <div class="auth-flex auth-flex-col auth-gap-1.5">
                           <label
@@ -67,11 +74,19 @@
                               <input
                                   class="auth-w-full auth-h-11 auth-pl-11 auth-pr-4 auth-bg-surface-container auth-rounded-lg auth-font-body-md auth-text-body-md auth-text-on-surface placeholder:auth-text-outline-variant focus:auth-outline-none focus:auth-bg-surface-variant auth-transition-all auth-shadow-inner"
                                   id="fullName"
+                                  v-model="formData.name"
                                   placeholder="Enter your name"
-                                  required=""
                                   type="text"
                               />
                           </div>
+                          <p
+                              v-for="(message, index) in fieldErrors('name', 'first_name')"
+                              :key="`name-error-${index}`"
+                              class="auth-text-error auth-font-body-sm auth-text-body-sm"
+                              role="alert"
+                          >
+                              {{ message }}
+                          </p>
                       </div>
                       <!-- Field: Email / Mobile -->
                       <div class="auth-flex auth-flex-col auth-gap-1.5">
@@ -79,7 +94,7 @@
                               class="auth-font-label-sm auth-text-label-sm auth-uppercase auth-tracking-wider auth-text-on-surface-variant auth-flex auth-items-center auth-gap-1"
                               for="identifier"
                           >
-                              Email / Mobile Number
+                              Email Address
                           </label>
                           <div class="auth-relative auth-flex auth-items-center">
                               <span
@@ -88,11 +103,19 @@
                               <input
                                   class="auth-w-full auth-h-11 auth-pl-11 auth-pr-4 auth-bg-surface-container auth-rounded-lg auth-font-body-md auth-text-body-md auth-text-on-surface placeholder:auth-text-outline-variant focus:auth-outline-none focus:auth-bg-surface-variant auth-transition-all auth-shadow-inner"
                                   id="identifier"
-                                  placeholder="Enter your email or mobile number"
-                                  required=""
+                                  v-model="formData.email"
+                                  placeholder="Enter your email address"
                                   type="text"
                               />
                           </div>
+                          <p
+                              v-for="(message, index) in fieldErrors('email', 'identifier')"
+                              :key="`email-error-${index}`"
+                              class="auth-text-error auth-font-body-sm auth-text-body-sm"
+                              role="alert"
+                          >
+                              {{ message }}
+                          </p>
                       </div>
                       <!-- Field: Password -->
                       <div class="auth-flex auth-flex-col auth-gap-1.5">
@@ -110,8 +133,8 @@
                               <input
                                   class="auth-w-full auth-h-11 auth-pl-11 auth-pr-11 auth-bg-surface-container auth-rounded-lg auth-font-body-md auth-text-body-md auth-text-on-surface placeholder:auth-text-outline-variant focus:auth-outline-none focus:auth-bg-surface-variant auth-transition-all auth-shadow-inner"
                                   id="password"
+                                  v-model="formData.password"
                                   placeholder="Create a password"
-                                  required=""
                                   type="password"
                               />
                               <button
@@ -123,6 +146,14 @@
                                   <span class="auth-text-[18px] bi bi-eye-slash" id="passIcon"></span>
                               </button>
                           </div>
+                          <p
+                              v-for="(message, index) in passwordFieldErrors()"
+                              :key="`password-error-${index}`"
+                              class="auth-text-error auth-font-body-sm auth-text-body-sm"
+                              role="alert"
+                          >
+                              {{ message }}
+                          </p>
                       </div>
                       <!-- Field: Confirm Password -->
                       <div class="auth-flex auth-flex-col auth-gap-1.5">
@@ -139,8 +170,8 @@
                               <input
                                   class="auth-w-full auth-h-11 auth-pl-11 auth-pr-11 auth-bg-surface-container auth-rounded-lg auth-font-body-md auth-text-body-md auth-text-on-surface placeholder:auth-text-outline-variant focus:auth-outline-none focus:auth-bg-surface-variant auth-transition-all auth-shadow-inner"
                                   id="confirmPassword"
+                                  v-model="formData.password_confirmation"
                                   placeholder="Confirm your password"
-                                  required=""
                                   type="password"
                               />
                               <button
@@ -154,6 +185,14 @@
                                   >
                               </button>
                           </div>
+                          <p
+                              v-for="(message, index) in confirmationFieldErrors()"
+                              :key="`confirmation-error-${index}`"
+                              class="auth-text-error auth-font-body-sm auth-text-body-sm"
+                              role="alert"
+                          >
+                              {{ message }}
+                          </p>
                       </div>
                       <!-- Terms & Conditions Consent -->
                       <label class="auth-flex auth-items-start auth-gap-2.5 auth-mt-1 auth-cursor-pointer auth-select-none auth-group">
@@ -178,8 +217,9 @@
                           class="auth-mt-3 auth-w-full auth-h-12 auth-rounded-full auth-bg-gradient-to-r auth-from-primary-container auth-via-primary-container auth-to-secondary-container auth-text-white auth-font-label-lg auth-text-label-lg auth-flex auth-items-center auth-justify-center auth-gap-2 auth-shadow-lg auth-shadow-primary-container/25 hover:auth-shadow-primary-container/40 active:auth-scale-[0.99] auth-transition-all auth-duration-200"
                           id="submitBtn"
                           type="submit"
+                          :disabled="isSubmitting"
                       >
-                          <span>Register</span>
+                          <span>{{ isSubmitting ? 'Registering...' : 'Register' }}</span>
                           <span class="auth-text-[18px] bi bi-arrow-right"></span>
                       </button>
                   </form>
@@ -193,31 +233,6 @@
                       >
                           Instant Access
                       </span>
-                  </div>
-                  <!-- Quick Sign-Up Pills -->
-                  <div class="auth-grid auth-grid-cols-2 auth-gap-3 auth-w-full auth-mb-6">
-                      <button
-                          class="auth-h-10 auth-px-3 auth-bg-surface-container hover:auth-bg-surface-variant auth-text-on-surface auth-font-label-md auth-text-label-md auth-rounded-lg auth-flex auth-items-center auth-justify-center auth-gap-2 auth-transition-colors"
-                          type="button"
-                      >
-                          <svg class="auth-w-4 auth-h-4 auth-fill-current auth-text-primary" viewbox="0 0 24 24">
-                              <path
-                                  d="M12.545,10.239v3.821h5.445c-0.712,2.315-2.647,3.972-5.445,3.972c-3.332,0-6.033-2.701-6.033-6.032s2.701-6.032,6.033-6.032c1.498,0,2.866,0.549,3.921,1.453l2.814-2.814C17.503,2.988,15.139,2,12.545,2C7.021,2,2.543,6.477,2.543,12s4.478,10,10.002,10c8.396,0,10.249-7.85,9.426-11.761H12.545z"
-                              ></path>
-                          </svg>
-                          <span>Google</span>
-                      </button>
-                      <button
-                          class="auth-h-10 auth-px-3 auth-bg-surface-container hover:auth-bg-surface-variant auth-text-on-surface auth-font-label-md auth-text-label-md auth-rounded-lg auth-flex auth-items-center auth-justify-center auth-gap-2 auth-transition-colors"
-                          type="button"
-                      >
-                          <svg class="auth-w-4 auth-h-4 auth-fill-current auth-text-on-surface" viewbox="0 0 24 24">
-                              <path
-                                  d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.37c.61-.75 1.04-1.8 1.01-2.87-.96.04-2.16.65-2.84 1.44-.54.62-1.01 1.68-.88 2.71 1.07.08 2.1-.53 2.71-1.28z"
-                              ></path>
-                          </svg>
-                          <span>Apple ID</span>
-                      </button>
                   </div>
                   <!-- Footer Prompt -->
                   <div class="auth-text-center">
@@ -252,6 +267,7 @@
   <script>
   import GuestLayout from '../layouts/GuestLayout.vue';
   import axios from 'axios';
+  import { toast } from 'vue3-toastify';
 
   export default {
     components: {
@@ -260,8 +276,7 @@
     data() {
       return {
         formData: {
-          first_name: '',
-          last_name: '',
+          name: '',
           email: '',
           password: '',
           password_confirmation: '',
@@ -269,52 +284,35 @@
         errors: {},
         successMessage: '',
         errorMessage: '',
+        isSubmitting: false,
       };
     },
     methods: {
-      register() {
-        // Reset messages and errors
+      async register() {
         this.successMessage = '';
         this.errorMessage = '';
         this.errors = {};
+        this.isSubmitting = true;
 
-        // Call your register API
-        axios.post('/api/register', this.formData)
-          .then(response => {
-            // Check the status field in the response
-            if (response.data.status) {
-              // Success
-              this.successMessage = response.data.message;
+        try {
+          const response = await axios.post('/api/register', this.formData);
+          this.successMessage = response.data.message || 'User registered successfully.';
+          toast.success(this.successMessage);
+          await this.$router.push('/login');
+        } catch (error) {
+          const data = error.response && error.response.data;
+          this.errors = data && data.errors ? data.errors : {};
+          this.errorMessage = (data && data.message) || 'Unable to register. Please try again.';
 
-              this.formData = {
-                first_name: '',
-                last_name: '',
-                email: '',
-                password: '',
-                password_confirmation: '',
-              };
-            } else {
-              // Error
-              this.errorMessage = response.data.message;
-              // Set validation errors
-              if (response.data.errors) {
-                this.errors = response.data.errors;
-              }
-            }
-          })
-          .catch(error => {
-            // Handle error, show error messages, etc.
-            console.error(error.response.data);
-
-            if (error.response && error.response.data) {
-              const { data } = error.response;
-              if (data.errors) {
-                this.errors = data.errors;
-              }
-            }
-            // Display error message to the user
-            this.errorMessage = error.response.data.message;
-          });
+          const validationMessages = Object.values(this.errors).flat();
+          if (validationMessages.length) {
+            validationMessages.forEach(message => toast.error(message));
+          } else {
+            toast.error(this.errorMessage);
+          }
+        } finally {
+          this.isSubmitting = false;
+        }
       },
       clearMessages() {
         // Clear success and error messages
@@ -324,6 +322,29 @@
       isValidationError(message) {
         // Check if the error message contains a validation keyword
         return message.toLowerCase().includes('validation');
+      },
+      fieldErrors(...fields) {
+        return fields.flatMap(field => {
+          const messages = this.errors[field];
+          return messages ? (Array.isArray(messages) ? messages : [messages]) : [];
+        });
+      },
+      passwordFieldErrors() {
+        return this.fieldErrors('password').filter(message => !/confirm/i.test(message));
+      },
+      confirmationFieldErrors() {
+        return [
+          ...this.fieldErrors('password_confirmation'),
+          ...this.fieldErrors('password').filter(message => /confirm/i.test(message)),
+        ];
+      },
+      hasFieldErrors() {
+        return [
+          ...this.fieldErrors('name', 'first_name'),
+          ...this.fieldErrors('email', 'identifier'),
+          ...this.passwordFieldErrors(),
+          ...this.confirmationFieldErrors(),
+        ].length > 0;
       },
     },
   };
