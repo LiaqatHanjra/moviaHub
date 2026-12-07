@@ -234,13 +234,13 @@
                 Latest Movies & Web Series
               </h2>
             </div>
-            <router-link
+            <!-- <router-link
               class="mv-group d-flex align-items-center mv-gap-1 mv-font-label-lg mv-text-label-lg mv-font-semibold mv-text-primary mv-hover-text-on-surface mv-transition-colors"
               to="/movies">
               <span>View All</span>
               <span
                 class="mv-text-c79a76 mv-group-hover-translate-x-1 mv-transition-transform bi bi-arrow-right"></span>
-            </router-link>
+            </router-link> -->
           </div>
           <p v-if="isLoadingCategoryMovies" class="mv-text-on-surface-variant">Loading action and horror movies...</p>
           <p v-else-if="!featuredMovies.length" class="mv-text-on-surface-variant">
@@ -292,7 +292,7 @@
         </section>
 
         <!-- SECTION 3: Trending Rentals & Live Fast-Check Banner -->
-        <section class="d-grid mv-grid-cols-1 mv-lg-grid-cols-3 mv-gap-gutter-mobile mv-sm-gap-gutter align-items-stretch">
+        <section class="desktop-trending-rentals-section d-grid mv-grid-cols-1 mv-lg-grid-cols-3 mv-gap-gutter-mobile mv-sm-gap-gutter align-items-stretch">
           <!-- Top 10 Streaming TVOD Callout (2 Cols) -->
           <div
             class="mv-lg-col-span-2 mv-p-space-lg mv-rounded-2xl mv-bg-surface-container-low d-flex flex-column justify-content-between mv-gap-space-md mv-relative overflow-hidden mv-shadow-lg">
@@ -408,71 +408,6 @@
           </div>
         </section>
       </div>
-      <!-- PURCHASE CONFIRMATION MODAL (Matching Screen 7 in Reference) -->
-      <div
-        class="mv-fixed mv-inset-0 mv-z-50 d-flex align-items-center justify-content-center mv-p-space-md mv-bg-surface-container-lowest_80 mv-backdrop-blur-md d-none mv-opacity-0 mv-transition-opacity mv-duration-300"
-        id="purchaseModal">
-        <div
-          class="mv-relative mv-w-full mv-max-w-md mv-max-h-73e076 overflow-y-auto mv-p-space-md mv-sm-p-space-xl mv-rounded-2xl mv-bg-surface-container-low mv-shadow-2xl d-flex flex-column align-items-center text-center mv-scale-95 mv-transition-transform mv-duration-300">
-          <!-- Close button -->
-          <button
-            class="mv-absolute mv-top-4 mv-right-4 mv-w-8 mv-h-8 mv-rounded-full mv-bg-surface-container-high mv-text-on-surface-variant mv-hover-text-on-surface d-flex align-items-center justify-content-center"
-            onclick="closeModal()" type="button">
-            <span class="mv-text-c79a76 bi bi-x-lg"></span>
-          </button>
-          <!-- Emerald Confirmation Icon -->
-          <div
-            class="mv-w-16 mv-h-16 mv-rounded-full mv-bg-tertiary-container_30 mv-text-tertiary d-flex align-items-center justify-content-center mb-3 mv-shadow-58ba74">
-            <span class="mv-text-4262a5 bi bi-check-circle"
-              style="font-variation-settings: 'FILL' 1;"></span>
-          </div>
-          <h3 class="mv-font-headline-md mv-text-headline-md mv-font-bold mv-text-on-surface">Purchase Successful!</h3>
-          <p class="mv-font-body-md mv-text-body-md mv-text-on-surface-variant mt-1" id="modalMovieMsg">Movie has been added to
-            your account.</p>
-          <!-- Financial Summary Breakdown Container -->
-          <div
-            class="mv-w-full my-4 mv-p-space-md mv-rounded-xl mv-bg-surface-container d-flex flex-column mv-gap-space-sm text-start">
-            <div class="d-flex align-items-center justify-content-between mv-font-body-sm mv-text-body-sm">
-              <span class="mv-text-on-surface-variant">Movie Title</span>
-              <span class="mv-font-bold mv-text-on-surface text-truncate mv-max-w-4a58f5" id="modalMovieName">John Wick 4</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between mv-font-body-sm mv-text-body-sm">
-              <span class="mv-text-on-surface-variant">Movie Price</span>
-              <span class="mv-font-bold mv-text-on-surface" id="modalPrice">Rs. 50</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between mv-font-body-sm mv-text-body-sm">
-              <span class="mv-text-on-surface-variant">Previous Balance</span>
-              <span class="mv-text-on-surface" id="modalPrevBalance">Rs. 300</span>
-            </div>
-            <div class="d-flex align-items-center justify-content-between mv-font-body-sm mv-text-body-sm">
-              <span class="mv-text-on-surface-variant">Amount Deducted</span>
-              <span class="mv-text-error mv-font-medium" id="modalDeducted">- Rs. 50</span>
-            </div>
-            <div class="mv-w-full mv-h-px mv-bg-surface-container-high my-1"></div>
-            <div class="d-flex align-items-center justify-content-between mv-font-label-lg mv-text-label-lg">
-              <span class="mv-text-on-surface mv-font-semibold">Remaining Balance</span>
-              <span class="mv-font-bold mv-text-tertiary" id="modalRemaining">Rs. 250</span>
-            </div>
-          </div>
-          <!-- Action Buttons Row (Watch Online / Download) -->
-          <div class="mv-w-full d-flex flex-column flex-sm-row align-items-center mv-gap-space-md">
-            <button
-              class="mv-flex-1 mv-py-3 mv-rounded-full mv-bg-primary-container mv-text-white mv-font-label-lg mv-text-label-lg mv-font-bold d-flex align-items-center justify-content-center mv-gap-1p5 mv-shadow-be49ab mv-hover-bg-primary mv-transition-all"
-              onclick="startWatching()" type="button">
-              <span class="mv-text-c79a76 bi bi-play-fill"
-                style="font-variation-settings: 'FILL' 1;"></span>
-              <span>Watch Online</span>
-            </button>
-            <button
-              class="mv-flex-1 mv-py-3 mv-rounded-full mv-bg-surface-container-high mv-hover-bg-surface-bright mv-text-on-surface mv-font-label-lg mv-text-label-lg mv-font-semibold d-flex align-items-center justify-content-center mv-gap-1p5 mv-transition-colors"
-              onclick="downloadMovie()" type="button">
-              <span class="mv-text-c79a76 bi bi-download"></span>
-              <span>Download</span>
-            </button>
-          </div>
-        </div>
-      </div>
-      <!-- Interactive Logic for Wallet and Purchase Flow -->
       
     </div>
   </main>
@@ -1111,6 +1046,7 @@ export default {
 @media (max-width: 767.98px) {
     .desktop-landing-hero,
     .desktop-genre-section,
+    .desktop-trending-rentals-section,
     .latest-catalog-section.is-replaced-by-mobile-results {
         display: none !important;
     }

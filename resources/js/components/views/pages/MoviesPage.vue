@@ -16,10 +16,10 @@
                   <h1
                     class="mv-font-headline-xl-mobile mv-sm-font-headline-xl mv-text-headline-xl-mobile mv-sm-text-headline-xl mv-text-on-surface mv-tracking-tight mv-mt-0p5">
                     Explore All Movies</h1>
-                  <p class="mv-font-body-md mv-text-body-md mv-text-on-surface-variant mv-max-w-2xl mt-1">
+                  <!-- <p class="mv-font-body-md mv-text-body-md mv-text-on-surface-variant mv-max-w-2xl mt-1">
                     Browse hundreds of blockbusters, indie gems, and regional masterworks presented in pristine 4K Ultra HD
                     &amp; Dolby Atmos.
-                  </p>
+                  </p> -->
                 </div>
                 <div
                   class="d-flex align-items-center mv-gap-space-sm align-self-start align-self-md-auto mv-bg-surface-container-low mv-px-space-md mv-py-2 mv-rounded-full mv-shadow-sm">
@@ -71,82 +71,7 @@
                   </div>
               </div>
             </div>
-            <!-- Featured movie banners -->
-            <div v-if="movieBanners.length" class="mv-relative mv-w-full mv-rounded-2xl overflow-hidden mv-bg-surface-container-low mv-shadow-xl">
-              <template v-for="(banner, index) in movieBanners" :key="banner.id">
-                <div
-                  v-show="activeBannerIndex === index"
-                  class="mv-absolute mv-inset-0 mv-bg-cover mv-bg-center mv-opacity-40 mv-scale-105"
-                  :style="bannerBackground(banner)"
-                  role="img"
-                  :aria-label="banner.name"
-                ></div>
-                <div
-                  v-show="activeBannerIndex === index"
-                  class="mv-absolute mv-inset-0 mv-bg-gradient-to-r mv-from-surface-container-lowest mv-via-surface-container-lowest_85 mv-to-transparent"
-                ></div>
-              </template>
-              <div class="mv-relative mv-z-10 mv-p-space-lg mv-md-p-space-xl d-flex flex-column flex-md-row align-items-start align-items-md-center justify-content-between mv-gap-space-lg">
-                <div class="d-flex flex-column mv-gap-space-xs mv-max-w-xl">
-                  <div class="d-flex flex-wrap align-items-center mv-gap-2">
-                    <span class="mv-px-2p5 mv-py-0p5 mv-rounded-full mv-bg-primary-container mv-font-label-sm mv-text-label-sm mv-font-bold text-uppercase mv-tracking-wider">
-                      Featured Movie
-                    </span>
-                    <span
-                      v-if="currentBanner && currentBanner.imdb_rating"
-                      class="mv-px-2 mv-py-0p5 mv-rounded mv-bg-surface-container-highest mv-text-tertiary mv-font-label-sm mv-text-label-sm mv-font-bold d-flex align-items-center mv-gap-1"
-                    >
-                      <span class="mv-text-0ddd99 bi bi-star-fill"></span>
-                      IMDb {{ currentBanner.imdb_rating }}
-                    </span>
-                  </div>
-                  <h2 class="mv-font-headline-lg-mobile mv-sm-font-headline-lg mv-text-headline-lg-mobile mv-sm-text-headline-lg mv-text-on-surface mv-font-extrabold mv-tracking-tight mt-1">
-                    {{ currentBanner && currentBanner.name }}
-                    <span v-if="currentBanner && movieYear(currentBanner)">({{ movieYear(currentBanner) }})</span>
-                  </h2>
-                  <p v-if="currentBanner && currentBanner.genres && currentBanner.genres.length" class="mv-font-label-md mv-text-label-md mv-text-primary">
-                    {{ movieGenres(currentBanner) }}
-                  </p>
-                  <p class="mv-font-body-md mv-text-body-md mv-text-on-surface-variant mv-line-clamp-2">
-                    {{ currentBanner && currentBanner.description }}
-                  </p>
-                </div>
-                <div class="d-flex align-items-center mv-gap-space-md align-self-stretch align-self-sm-auto">
-                  <div class="d-flex flex-column align-items-start align-items-sm-end">
-                    <span class="mv-font-label-sm mv-text-label-sm mv-text-outline text-uppercase">Standard Rental</span>
-                    <span class="mv-font-headline-sm mv-text-headline-sm mv-text-on-surface mv-font-bold">Rs. 50</span>
-                  </div>
-                  <div class="d-flex align-items-center mv-gap-space-sm">
-                    <button
-                      class="mv-px-space-lg mv-py-3 mv-rounded-full mv-bg-primary-container mv-font-label-lg mv-text-label-lg mv-font-bold mv-hover-scale-105 mv-transition-all mv-shadow-051d8e d-flex align-items-center mv-gap-2">
-                      <span class="mv-text-27bd7e bi bi-lightning-fill"></span> Rent Now
-                    </button>
-                    <button
-                      v-if="movieBanners.length > 1"
-                      type="button"
-                      aria-label="Show next featured movie"
-                      class="mv-w-11 mv-h-11 mv-rounded-full mv-bg-surface-container-high mv-hover-bg-surface-bright mv-text-on-surface d-flex align-items-center justify-content-center mv-transition-colors"
-                      @click="showNextBanner"
-                    >
-                      <span class="mv-text-c28550 bi bi-chevron-right"></span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-              <div v-if="movieBanners.length > 1" class="mv-absolute mv-bottom-4 mv-left-4 d-flex mv-gap-1">
-                <button
-                  v-for="(banner, index) in movieBanners"
-                  :key="`banner-dot-${banner.id}`"
-                  type="button"
-                  class="mv-w-2 mv-h-2 mv-rounded-full mv-transition-colors"
-                  :class="activeBannerIndex === index ? 'mv-bg-primary' : 'mv-bg-surface-bright'"
-                  :aria-label="`Show featured movie ${index + 1}`"
-                  :aria-current="activeBannerIndex === index ? 'true' : null"
-                  @click="activeBannerIndex = index"
-                ></button>
-              </div>
-            </div>
-            <p v-else-if="!isLoadingBanners" class="mv-text-on-surface-variant">No featured movies available.</p>
+           
             <!-- Main Content: Movie Grid (16 Cards) -->
             <div class="d-flex flex-column mv-gap-space-lg">
               <div class="d-flex align-items-center justify-content-between">

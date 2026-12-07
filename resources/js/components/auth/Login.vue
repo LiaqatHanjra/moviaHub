@@ -289,7 +289,7 @@
         isLoading: false,
         email: '',
         password: '',
-        remember: false,
+        // remember: false,
         errors: {},
         successMessage: '',
         errorMessage: '',
@@ -306,7 +306,7 @@
         axios.post('/api/login', {
           email: this.email,
           password: this.password,
-          remember: this.remember,
+        //   remember: this.remember,
         })
           .then(response => {
             console.log('Login successful:', response.data);

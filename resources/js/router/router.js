@@ -28,28 +28,27 @@ import PaymentSuccessPage from '../components/views/pages/PaymentSuccessPage.vue
 
 
 const routes = [
-
-     {
+    {
         path:'/',
-        component:BrowsePage,
+        component:Login,
         meta: {
-            title: 'Browse Page',
+            title: 'Login',
             guest: true,
         },
     },
+    //  {
+    //     path:'/',
+    //     component:BrowsePage,
+    //     meta: {
+    //         title: 'Browse Page',
+    //         guest: true,
+    //     },
+    // },
     {
         path:'/browse',
         component:BrowsePage,
         meta: {
             title: 'Browse Page',
-            guest: true,
-        },
-    },
-    {
-        path:'/login',
-        component:Login,
-        meta: {
-            title: 'Login',
             guest: true,
         },
     },

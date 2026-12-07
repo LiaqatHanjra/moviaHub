@@ -121,11 +121,9 @@
         </div>
 
         <div v-if="showAccount" class="mobile-account-summary d-xl-none">
-          <router-link class="mobile-profile-link" to="/profile" :aria-label="`Profile: ${userName}`">
-            <img v-if="userImage && !profileImageFailed" :src="userImage" alt=""
-              class="mobile-profile-image" @error="profileImageFailed = true" />
-            <span v-else class="mobile-profile-initials" aria-hidden="true">{{ userInitials }}</span>
-            <span class="mobile-profile-name">{{ userName }}</span>
+          <router-link class="mobile-wallet-link" to="/wallet" aria-label="Wallet balance" :title="walletError">
+            <span class="bi bi-wallet2" aria-hidden="true"></span>
+            <span>{{ walletLoading ? 'Loading...' : walletError ? 'Balance unavailable' : formatWalletBalance(wallet.balance) }}</span>
           </router-link>
         </div>
 
@@ -150,7 +148,7 @@
     >
       <nav class="d-flex flex-column mv-p-space-md mv-gap-space-xs" aria-label="Mobile navigation">
         <router-link
-          v-for="link in links"
+          v-for="link in mobileLinks"
           :key="`mobile-${link.to}`"
           :to="link.to"
           class="mv-px-space-md mv-py-space-sm mv-font-label-lg mv-text-label-lg text-decoration-none mv-rounded-lg"
@@ -166,7 +164,6 @@
               to="/profile"
               @click="closeMobileMenu"
             >
-              <i class="bi bi-person" aria-hidden="true"></i>
               Profile
             </router-link>
             <router-link
@@ -193,6 +190,7 @@
 </template>
 
 <script setup>
+import axios from 'axios';
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import { useRoute } from 'vue-router';
 import { currentUserName, isLoggedIn, logout } from '../auth';
@@ -214,7 +212,10 @@ const accountVersion = ref(0);
 const mobileMenuOpen = ref(false);
 const siteHeader = ref(null);
 const menuToggle = ref(null);
-const profileImageFailed = ref(false);
+const wallet = ref({ balance: 0 });
+const walletCurrency = ref('PKR');
+const walletLoading = ref(false);
+const walletError = ref('');
 const showAccount = computed(() => isLoggedIn());
 const userName = computed(() => {
     accountVersion.value;
@@ -241,6 +242,9 @@ const links = computed(() => {
 
     return items;
 });
+const mobileLinks = computed(() => links.value.filter(
+    ({ to }) => to !== '/movies' && to !== '/categories',
+));
 
 const userInitials = computed(() => {
     if (!userName.value) return 'U';
@@ -255,7 +259,32 @@ const userInitials = computed(() => {
 
 function refreshAccount() {
     accountVersion.value += 1;
-    profileImageFailed.value = false;
+    fetchWallet();
+}
+
+async function fetchWallet() {
+    if (!showAccount.value) return;
+
+    walletLoading.value = true;
+    walletError.value = '';
+    try {
+        const response = await axios.get('/api/my-wallet');
+        wallet.value = response.data.wallet || { balance: 0 };
+        walletCurrency.value = response.data.currency || 'PKR';
+    } catch (error) {
+        console.error('Error fetching wallet balance:', error);
+        walletError.value = error.response?.data?.message || 'Unable to load wallet balance.';
+    } finally {
+        walletLoading.value = false;
+    }
+}
+
+function formatWalletBalance(amount) {
+    return new Intl.NumberFormat('en', {
+        style: 'currency',
+        currency: walletCurrency.value,
+        maximumFractionDigits: 2,
+    }).format(Number(amount) || 0);
 }
 
 function handleOutsideClick(event) {
@@ -278,6 +307,7 @@ onMounted(() => {
     window.addEventListener('resize', handleMenuResize);
     document.addEventListener('click', handleOutsideClick);
     document.addEventListener('keydown', handleMenuKeydown);
+    fetchWallet();
 });
 onBeforeUnmount(() => {
     window.removeEventListener('profile-updated', refreshAccount);
@@ -326,41 +356,28 @@ function handleMobileLogout() {
     }
 }
 
-.mobile-profile-link {
+.mobile-wallet-link {
     display: inline-flex;
     align-items: center;
     min-width: 0;
-    gap: 0.3rem;
-    border-radius: 0.3rem;
-    padding: 0.25rem 0.35rem;
-    background: #101c2d;
+    gap: 0.55rem;
+    border: 1px solid #008cff;
+    border-radius: 9999px;
+    padding: 0.55rem 0.95rem;
+    background: linear-gradient(135deg, #075da2, #07386e);
     color: #fff;
-    font-size: 0.7rem;
-    font-weight: 600;
+    box-shadow: 0 0 0.55rem rgba(0, 140, 255, 0.25);
+    font-size: 0.9rem;
+    font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
 }
 
-.mobile-profile-image,
-.mobile-profile-initials {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: 0 0 1.75rem;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: #168de1;
-    object-fit: cover;
+.mobile-wallet-link .bi {
+    font-size: 1.05rem;
 }
 
-.mobile-profile-name {
-    max-width: 5rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-}
-
-.mobile-profile-link:focus-visible {
+.mobile-wallet-link:focus-visible {
     outline: 2px solid #a7f51b;
     outline-offset: 2px;
 }
@@ -381,16 +398,14 @@ function handleMobileLogout() {
     }
 
     @media (max-width: 420px) {
-        .mobile-profile-name {
-            display: none;
-        }
-
         .mobile-account-summary.d-xl-none {
             gap: 0.15rem;
         }
 
-        .mobile-profile-link {
-            padding: 0.2rem;
+        .mobile-wallet-link {
+            gap: 0.35rem;
+            padding: 0.45rem 0.65rem;
+            font-size: 0.8rem;
         }
     }
 

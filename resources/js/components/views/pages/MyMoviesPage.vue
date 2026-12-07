@@ -11,7 +11,7 @@
             </p>
           </div>
           <router-link to="/movies" class="mv-bg-primary mv-text-white mv-font-label-md mv-text-label-md mv-px-space-lg mv-py-2 mv-rounded-full text-decoration-none">
-            Browse movies
+            Search More movies
           </router-link>
         </div>
 
