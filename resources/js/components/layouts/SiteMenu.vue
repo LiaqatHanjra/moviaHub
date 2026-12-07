@@ -120,7 +120,7 @@
         </ul>
         </div>
 
-        <div v-if="showAccount" class="mobile-account-summary d-xl-none">
+        <div v-if="showAccount" class="wallet-balance-summary">
           <router-link class="mobile-wallet-link" to="/wallet" aria-label="Wallet balance" :title="walletError">
             <span class="bi bi-wallet2" aria-hidden="true"></span>
             <span>{{ walletLoading ? 'Loading...' : walletError ? 'Balance unavailable' : formatWalletBalance(wallet.balance) }}</span>
@@ -347,13 +347,11 @@ function handleMobileLogout() {
     min-width: 0;
 }
 
-@media (max-width: 1199.98px) {
-    .mobile-account-summary.d-xl-none {
-        display: flex;
-        align-items: center;
-        min-width: 0;
-        gap: 0.3rem;
-    }
+.wallet-balance-summary {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    gap: 0.3rem;
 }
 
 .mobile-wallet-link {
@@ -398,7 +396,7 @@ function handleMobileLogout() {
     }
 
     @media (max-width: 420px) {
-        .mobile-account-summary.d-xl-none {
+        .wallet-balance-summary {
             gap: 0.15rem;
         }
 

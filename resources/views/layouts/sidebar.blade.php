@@ -49,6 +49,12 @@
                             <span class="mx-2">Cast & Crew</span>
                         </a>
                     </li>
+                    <li class="{{ request()->routeIs('admin.movie-assignments.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.movie-assignments.index') }}" aria-label="Assign Movies">
+                           <i class="bi bi-people"></i>
+                            <span class="mx-2">Assign Movies</span>
+                        </a>
+                    </li>
                     <li class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.users.index') }}" aria-label="Users">
                            <i class="bi bi-people"></i>

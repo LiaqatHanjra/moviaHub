@@ -200,7 +200,7 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  align-self: center;
+  align-self: flex-start;
   gap: 0.9rem;
   width: fit-content;
   min-height: 3.5rem;

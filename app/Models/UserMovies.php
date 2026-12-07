@@ -22,7 +22,7 @@ class UserMovies extends Model
 
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('created_at', '>', now()->subDays(self::RENTAL_DURATION_DAYS));
+        return $query->where($query->getModel()->qualifyColumn('created_at'), '>', now()->subDays(self::RENTAL_DURATION_DAYS));
     }
 
     public function expiresAt(): Carbon

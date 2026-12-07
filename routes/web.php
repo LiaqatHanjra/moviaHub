@@ -109,6 +109,14 @@ Route::prefix('admin')->group(function () {
         Route::resource('users', UsersController::class);
         Route::post('users/{id}/toggle-status', [UsersController::class, 'toggleStatus'])->name('users.toggleStatus');
 
+        // Admin movie assignments
+        Route::prefix('movie-assignments')->name('movie-assignments.')->controller(App\Http\Controllers\Admin\UserMovieAssignmentController::class)->group(function () {
+            Route::get('/', 'index')->name('index');
+            Route::get('/search-users', 'searchUsers')->name('search-users');
+            Route::get('/search-movies', 'searchMovies')->name('search-movies');
+            Route::post('/', 'store')->name('store');
+            Route::delete('/{assignment}', 'destroy')->name('destroy');
+        });
 
         // Site Banners Routes
         Route::get('search-entertainment-name', [App\Http\Controllers\Admin\BannerController::class, 'searchEntertainment'])->name('search.entertainment');

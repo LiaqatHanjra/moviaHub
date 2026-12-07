@@ -31,9 +31,9 @@ class LoginController extends Controller
         }
 
         $credentials = $request->only('email', 'password');
-        $remember = $request->has('remember');
+        // $remember = $request->has('remember');
 
-        if (!Auth::attempt($credentials, $remember)) {
+        if (!Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['email' => 'These credentials do not match our records.'])
                 ->withInput($request->only('email'));
