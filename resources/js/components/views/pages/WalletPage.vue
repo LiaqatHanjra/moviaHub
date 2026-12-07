@@ -17,16 +17,27 @@
           </p>
         </div>
 
+        <a
+          class="wallet-whatsapp-button"
+          href="https://wa.me/923056914146?text=Hi%2C%20I%20need%20help%20with%20my%20wallet%20balance."
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <i class="bi bi-whatsapp" aria-hidden="true"></i>
+          <span class="wallet-whatsapp-divider" aria-hidden="true"></span>
+          <span>Message on WhatsApp</span>
+        </a>
+
         <div class="mv-bg-surface-container-low mv-rounded-xl mv-p-space-lg mv-shadow-md d-flex flex-column mv-gap-space-md">
-          <div>
+          <!-- <div>
             <h2 class="mv-font-title-md mv-text-title-md mv-font-bold mv-text-on-surface">Add balance</h2>
             <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mb-0">
               Choose an amount between {{ formatMoney(minimumTopup, currency) }} and {{ formatMoney(10000, currency) }}.
               You will complete payment on Stripe.
             </p>
-          </div>
+          </div> -->
 
-          <div class="d-grid mv-grid-cols-2 mv-sm-grid-cols-4 mv-gap-space-sm">
+          <!-- <div class="d-grid mv-grid-cols-2 mv-sm-grid-cols-4 mv-gap-space-sm">
             <button
               v-for="amount in availablePresetAmounts"
               :key="amount"
@@ -37,9 +48,9 @@
             >
               {{ formatMoney(amount, currency) }}
             </button>
-          </div>
+          </div> -->
 
-          <label class="d-flex flex-column mv-gap-space-xs mv-font-label-md mv-text-label-md mv-text-on-surface" for="walletTopupAmount">
+          <!-- <label class="d-flex flex-column mv-gap-space-xs mv-font-label-md mv-text-label-md mv-text-on-surface" for="walletTopupAmount">
             Or enter a custom amount
             <input
               id="walletTopupAmount"
@@ -60,10 +71,10 @@
             @click="addFunds"
           >
             {{ isSubmitting ? 'Opening Stripe Checkout...' : `Add ${formatMoney(selectedAmount, currency)}` }}
-          </button>
+          </button> -->
         </div>
 
-        <div id="wallet-transactions" class="mv-bg-surface-container-low mv-rounded-xl mv-p-space-lg mv-shadow-md">
+        <!-- <div id="wallet-transactions" class="mv-bg-surface-container-low mv-rounded-xl mv-p-space-lg mv-shadow-md">
           <h2 class="mv-font-title-md mv-text-title-md mv-font-bold mv-text-on-surface">Transaction history</h2>
           <p v-if="isLoading" class="mv-text-on-surface-variant">Loading wallet activity...</p>
           <p v-else-if="!transactions.length" class="mv-text-on-surface-variant">No wallet activity yet.</p>
@@ -87,7 +98,7 @@
               </strong>
             </article>
           </div>
-        </div>
+        </div> -->
       </section>
     </main>
     <Footer />
@@ -183,3 +194,66 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.wallet-whatsapp-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  gap: 0.9rem;
+  width: fit-content;
+  min-height: 3.5rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 1.25rem;
+  background: #19c765;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.wallet-whatsapp-button:hover {
+  background: #15b85a;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.wallet-whatsapp-button:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+
+.wallet-whatsapp-button .bi {
+  flex-shrink: 0;
+  font-size: 1.75rem;
+}
+
+.wallet-whatsapp-divider {
+  width: 1px;
+  min-height: 1.75rem;
+  background: rgba(255, 255, 255, 0.8);
+}
+
+@media (max-width: 767.98px) {
+  .wallet-whatsapp-button {
+    align-self: stretch;
+    gap: 1.25rem;
+    width: 100%;
+    min-height: 5.25rem;
+    padding: 1rem 1.5rem;
+    border-radius: 1.75rem;
+    font-size: clamp(1rem, 3vw, 1.5rem);
+  }
+
+  .wallet-whatsapp-button .bi {
+    font-size: 2.5rem;
+  }
+
+  .wallet-whatsapp-divider {
+    min-height: 2.5rem;
+  }
+}
+</style>
