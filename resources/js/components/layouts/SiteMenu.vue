@@ -206,7 +206,7 @@ const props = defineProps({
 
 const route = useRoute();
 const { searchQuery, searchResults, searchMessage, searchLoading, searchGroups, hasSearchResults, searchCatalog, clearSearch, searchResultPath } = useGlobalSearch({
-    moviePerPage: () => route.path === '/home' ? 10 : null,
+    moviePerPage: () => route.path === '/home' ? (window.matchMedia('(max-width: 767.98px)').matches ? 20 : 10) : null,
 });
 const accountVersion = ref(0);
 const mobileMenuOpen = ref(false);
@@ -262,10 +262,10 @@ function refreshAccount() {
     fetchWallet();
 }
 
-async function fetchWallet() {
+async function fetchWallet(silent = false) {
     if (!showAccount.value) return;
 
-    walletLoading.value = true;
+    if (!silent) walletLoading.value = true;
     walletError.value = '';
     try {
         const response = await axios.get('/api/my-wallet');
@@ -273,10 +273,16 @@ async function fetchWallet() {
         walletCurrency.value = response.data.currency || 'PKR';
     } catch (error) {
         console.error('Error fetching wallet balance:', error);
-        walletError.value = error.response?.data?.message || 'Unable to load wallet balance.';
+        if (!silent) walletError.value = error.response?.data?.message || 'Unable to load wallet balance.';
     } finally {
         walletLoading.value = false;
     }
+}
+
+let walletInterceptor = null;
+
+function silentWalletRefresh() {
+    fetchWallet(true);
 }
 
 function formatWalletBalance(amount) {
@@ -308,8 +314,18 @@ onMounted(() => {
     document.addEventListener('click', handleOutsideClick);
     document.addEventListener('keydown', handleMenuKeydown);
     fetchWallet();
+    window.addEventListener('wallet-updated', silentWalletRefresh);
+    // Refresh right after any successful payment/purchase request
+    walletInterceptor = axios.interceptors.response.use((response) => {
+        if (response.config?.method === 'post' && /\/api\/payments\//.test(response.config.url || '')) {
+            silentWalletRefresh();
+        }
+        return response;
+    });
 });
 onBeforeUnmount(() => {
+    window.removeEventListener('wallet-updated', silentWalletRefresh);
+    if (walletInterceptor !== null) axios.interceptors.response.eject(walletInterceptor);
     window.removeEventListener('profile-updated', refreshAccount);
     window.removeEventListener('resize', handleMenuResize);
     document.removeEventListener('click', handleOutsideClick);

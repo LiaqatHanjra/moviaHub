@@ -109,6 +109,11 @@ Route::prefix('admin')->group(function () {
         Route::resource('users', UsersController::class);
         Route::post('users/{id}/toggle-status', [UsersController::class, 'toggleStatus'])->name('users.toggleStatus');
 
+        // User Wallet Routes
+        Route::get('wallets', [App\Http\Controllers\Admin\UserWalletController::class, 'index'])->name('wallets.index');
+        Route::post('wallets/{id}/adjust', [App\Http\Controllers\Admin\UserWalletController::class, 'adjust'])->name('wallets.adjust');
+        Route::get('wallets/{id}/transactions', [App\Http\Controllers\Admin\UserWalletController::class, 'transactions'])->name('wallets.transactions');
+
         // Admin movie assignments
         Route::prefix('movie-assignments')->name('movie-assignments.')->controller(App\Http\Controllers\Admin\UserMovieAssignmentController::class)->group(function () {
             Route::get('/', 'index')->name('index');

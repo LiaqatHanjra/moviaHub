@@ -302,7 +302,7 @@ export default {
       this.isLoadingMovies = true;
       this.moviesError = '';
 
-      const params = { page, per_page: this.mobileMoviePageSize ? 6 : 10 };
+      const params = { page, per_page: this.mobileMoviePageSize ? 20 : 10 };
       const search = this.searchInput.trim();
       if (search) {
         params.search = search;
