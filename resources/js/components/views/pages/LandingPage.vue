@@ -445,7 +445,7 @@ export default {
     MoviePagination
   },
   setup() {
-    return useGlobalSearch({ moviePerPage: 6 });
+    return useGlobalSearch({ moviePerPage: 20 });
   },
   data() {
     return {
@@ -505,12 +505,12 @@ export default {
       ];
     },
     featuredMoviePageCount() {
-      return Math.ceil(this.featuredMovies.length / 4);
+      return Math.ceil(this.featuredMovies.length / 20);
     },
     visibleFeaturedMovies() {
       if (!this.isMobileViewport) return this.featuredMovies;
-      const start = (this.mobileFeaturedPage - 1) * 4;
-      return this.featuredMovies.slice(start, start + 4);
+      const start = (this.mobileFeaturedPage - 1) * 20;
+      return this.featuredMovies.slice(start, start + 20);
     },
     latestMoviePageCount() {
       return Math.ceil(this.latestMovies.length / 2);
@@ -615,7 +615,7 @@ export default {
       const requestId = ++this.mobileMoviesRequestId;
       this.mobileMoviesLoading = true;
       this.mobileMoviesError = '';
-      const params = { page, per_page: 6 };
+      const params = { page, per_page: 20 };
       if (this.mobileMovieFilters.genre_id) params.genre_id = this.mobileMovieFilters.genre_id;
       if (Array.isArray(this.mobileMovieFilters.languages)) {
         params.languages = this.mobileMovieFilters.languages;

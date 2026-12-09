@@ -28,14 +28,14 @@
                   <span v-if="needsPurchase" class="detail-price">
                     {{ formatMoney(movie.rental_price, movie.currency) }}
                   </span>
-                  <button
+                  <!-- <button
                     v-if="needsPurchase"
                     type="button"
                     class="detail-action detail-action-primary"
                     @click="goToPayment"
                   >
                     Buy now
-                  </button>
+                  </button> -->
                   <button
                     v-if="needsPurchase"
                     type="button"
@@ -43,7 +43,7 @@
                     :disabled="isPurchasing"
                     @click="purchaseWithWallet"
                   >
-                    {{ isPurchasing ? 'Processing...' : 'Use wallet' }}
+                    {{ isPurchasing ? 'Processing...' : 'Buy Movie' }}
                   </button>
                   <router-link
                     v-else

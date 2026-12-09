@@ -135,7 +135,7 @@
                                 </h1>
                                 <p class="auth-font-body-md auth-text-body-md auth-text-on-surface-variant">Login to your account</p>
                             <!-- Login Form Formwork -->
-                            <form class="auth-flex auth-flex-col auth-gap-4" id="loginForm" @submit.prevent="login">
+                            <form class="auth-w-full auth-flex auth-flex-col auth-gap-4" id="loginForm" @submit.prevent="login">
                                 <p v-if="errorMessage" class="auth-text-error auth-font-body-sm auth-text-body-sm" role="alert">
                                     {{ errorMessage }}
                                 </p>
@@ -181,7 +181,7 @@
                                             id="passwordInput"
                                             placeholder="Enter your password"
                                             required=""
-                                            type="password"
+                                            :type="showPassword ? 'text' : 'password'"
                                             v-model="password"
                                         />
                                         <button
@@ -189,10 +189,13 @@
                                             class="auth-absolute auth-right-3.5 auth-flex auth-items-center auth-justify-center auth-text-outline hover:auth-text-on-surface auth-transition-colors focus:auth-outline-none"
                                             id="togglePasswordBtn"
                                             type="button"
+                                            @click="showPassword = !showPassword"
                                         >
-                                            <span class="auth-text-[19px] bi bi-eye" id="pwdEyeIcon"
-                                                ></span
-                                            >
+                                            <span
+                                                class="auth-text-[19px] bi"
+                                                :class="showPassword ? 'bi-eye-slash' : 'bi-eye'"
+                                                id="pwdEyeIcon"
+                                            ></span>
                                         </button>
                                     </div>
                                 </div>
@@ -289,6 +292,7 @@
         isLoading: false,
         email: '',
         password: '',
+        showPassword: false,
         // remember: false,
         errors: {},
         successMessage: '',

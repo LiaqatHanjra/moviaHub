@@ -61,6 +61,12 @@
                             <span class="mx-2">Users</span>
                         </a>
                     </li>
+                    <li class="{{ request()->routeIs('admin.wallets.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.wallets.index') }}" aria-label="Users Wallet">
+                           <i class="bi bi-wallet2"></i>
+                            <span class="mx-2">Users Wallet</span>
+                        </a>
+                    </li>
                     <li class="{{ request()->routeIs('admin.settings') || request()->routeIs('admin.site.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.settings') }}" aria-label="Settings">
                             <i class="bi bi-gear"></i>

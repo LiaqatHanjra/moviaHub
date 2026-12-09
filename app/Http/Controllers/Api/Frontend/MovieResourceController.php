@@ -21,19 +21,10 @@ class MovieResourceController extends Controller
     {
         $user = getApiUser();
 
-        $genre = Genre::where('slug', 'action')->first();
-        if (!$genre) {
-            return response()->json([
-                'status' => false,
-                'message' => __('movie.genre_not_found'),
-            ], 404);
-        }
-        $movieIds = EntertainmentGenres::where('genre_id', $genre->id)->pluck('entertainment_id')->toArray();
-        $actionMovies = Entertainment::whereIn('id', $movieIds)
-            ->where('type', 'movie')
+        $actionMovies = Entertainment::where('type', 'movie')
             ->where('status', 1)
             ->orderByDesc('id')
-            ->paginate(10);
+            ->paginate(20);
         $moviesResource = MovieResource::collection($actionMovies);
 
         return response()->json([
