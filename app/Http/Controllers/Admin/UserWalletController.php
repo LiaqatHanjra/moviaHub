@@ -26,6 +26,7 @@ class UserWalletController extends Controller
                 ->select([
                     'users.id',
                     'users.name',
+                    'users.username',
                     'users.email',
                     'users.phone',
                     DB::raw('COALESCE(user_wallets.balance, 0) as balance'),
@@ -35,6 +36,7 @@ class UserWalletController extends Controller
                 ->filterColumn('name', function ($query, $keyword) {
                     $query->where(function ($q) use ($keyword) {
                         $q->where('users.name', 'like', "%{$keyword}%")
+                            ->orWhere('users.username', 'like', "%{$keyword}%")
                             ->orWhere('users.email', 'like', "%{$keyword}%");
                     });
                 })
@@ -42,6 +44,7 @@ class UserWalletController extends Controller
                 ->addColumn('user', function ($user) {
                     return '<strong>' . e($user->name) . '</strong><br><small>' . e($user->email) . '</small>';
                 })
+                ->editColumn('username', fn ($user) => $user->username ? e($user->username) : '--')
                 ->editColumn('phone', fn ($user) => $user->phone ? e($user->phone) : '--')
                 ->editColumn('balance', fn ($user) => number_format((float) $user->balance, 2))
                 ->addColumn('action', function ($user) {

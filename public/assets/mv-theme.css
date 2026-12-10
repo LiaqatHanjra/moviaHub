@@ -1,4 +1,4 @@
-/* MovieHub design tokens + Bootstrap 5.3 theme (dark). Edit tokens here. */
+/* Movielover design tokens + Bootstrap 5.3 theme (dark). Edit tokens here. */
 :root,[data-bs-theme=dark]{
   /* colour tokens (space-separated RGB so alpha variants work: rgb(var(--mv-c-primary) / .2)) */
   --mv-c-secondary-fixed: 196 231 255;

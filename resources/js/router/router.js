@@ -265,7 +265,7 @@ router.beforeEach((to, from, next) => {
 router.afterEach((to) => {
     routeFinished();
     if (to.meta.title) {
-        document.title = `MovieHub - ${to.meta.title}`;
+        document.title = `MovieLover - ${to.meta.title}`;
     }
 });
 

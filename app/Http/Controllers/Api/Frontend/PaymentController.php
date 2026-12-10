@@ -51,7 +51,7 @@ class PaymentController extends Controller
                 ],
             ]);
             $amountMinor = $this->toMinorUnits($topUpData['amount']);
-            $description = 'MovieHub wallet top-up';
+            $description = 'Movielover wallet top-up';
             $successUrl = url('/payment/success?session_id={CHECKOUT_SESSION_ID}');
             $cancelUrl = url('/wallet?payment=cancelled');
         } else {

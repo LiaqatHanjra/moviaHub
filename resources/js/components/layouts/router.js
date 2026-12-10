@@ -50,7 +50,7 @@ router.beforeEach((to) => {
 
 router.afterEach((to) => {
     if (to.meta.title) {
-        document.title = `MovieHub - ${to.meta.title}`;
+        document.title = `MovieLover - ${to.meta.title}`;
     }
 });
 

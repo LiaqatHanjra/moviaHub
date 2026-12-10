@@ -28,6 +28,7 @@ class AuthController extends Controller
             'first_name' => 'required_without:name|nullable|string|max:255',
             'last_name' => 'nullable|string|max:255',
             'name' => 'required_without:first_name|nullable|string|max:255',
+            'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[A-Za-z0-9_]+$/', 'unique:users,username'],
             'email' => 'required|string|email|max:255|unique:users',
             'password' => 'required|string|min:6|confirmed',
         ]);
@@ -40,6 +41,7 @@ class AuthController extends Controller
         try {
             $user = User::create([
                 'name' => $fullName,
+                'username' => $validated['username'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'status'  => 1,

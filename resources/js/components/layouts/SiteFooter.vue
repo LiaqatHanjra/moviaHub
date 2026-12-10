@@ -7,7 +7,7 @@
             <div class="mv-w-8 mv-h-8 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center">
               <span class="mv-text-c79a76 bi bi-play-fill"></span>
             </div>
-            <span class="mv-font-headline-sm mv-text-headline-sm mv-font-bold mv-text-on-surface">Movie<span class="mv-text-primary">Hub</span></span>
+            <span class="mv-font-headline-sm mv-text-headline-sm mv-font-bold mv-text-on-surface">Movie<span class="mv-text-primary">Lover</span></span>
           </router-link>
           <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mv-max-w-xs mt-1">Next-generation cinematic streaming and pay-per-view rentals in 4K HDR. Stream instantly or download offline.</p>
         </div>
@@ -32,7 +32,7 @@
         <div>
           <h4 class="mv-font-label-lg mv-text-label-lg mv-font-bold mv-text-on-surface mb-3 text-uppercase mv-tracking-wider">Platform</h4>
           <ul class="d-flex flex-column mv-gap-space-sm mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant list-unstyled mb-0">
-            <li><router-link class="mv-hover-text-on-surface mv-transition-colors" to="/home">About MovieHub</router-link></li>
+            <li><router-link class="mv-hover-text-on-surface mv-transition-colors" to="/home">About MovieLover</router-link></li>
             <li><router-link class="mv-hover-text-on-surface mv-transition-colors" to="/watch/1">Supported Devices</router-link></li>
             <li><router-link class="mv-hover-text-on-surface mv-transition-colors" to="/login">Login</router-link></li>
             <li><router-link class="mv-hover-text-on-surface mv-transition-colors" to="/register">Create Account</router-link></li>
@@ -40,7 +40,7 @@
         </div>
       </div>
       <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center justify-content-between mv-gap-space-sm mv-pt-space-lg mv-border-t mv-border-surface-container-high_40 mv-text-on-surface-variant mv-font-body-sm mv-text-body-sm">
-        <p class="mb-0">© 2025 MovieHub Entertainment Inc. All rights reserved.</p>
+        <p class="mb-0">© 2025 MovieLover Entertainment Inc. All rights reserved.</p>
         <span class="d-flex align-items-center mv-gap-1"><span class="mv-w-2 mv-h-2 mv-rounded-full mv-bg-tertiary"></span> High-speed CDN Online</span>
       </div>
     </div>

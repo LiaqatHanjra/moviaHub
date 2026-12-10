@@ -26,7 +26,7 @@
               <div
                   class="auth-relative auth-z-10 auth-w-full auth-max-w-[480px] auth-bg-surface-container-low/95 auth-backdrop-blur-xl auth-rounded-xl auth-shadow-2xl auth-p-6 sm:auth-p-8 md:auth-p-10 auth-flex auth-flex-col auth-items-center"
               >
-                  <!-- MovieHub Branding Badge -->
+                  <!-- MovieLover Branding Badge -->
                   <div class="auth-flex auth-items-center auth-gap-space-sm auth-mb-4">
                       <router-link to="/" class="auth-flex auth-items-center auth-gap-2.5">
                           <div
@@ -37,7 +37,7 @@
                           <span
                               class="auth-font-headline-md auth-text-headline-md auth-tracking-tight auth-text-on-surface auth-flex auth-items-center auth-font-bold"
                           >
-                              Movie<span class="auth-text-primary-container">Hub</span>
+                              Movie<span class="auth-text-primary-container">Lover</span>
                           </span>
                       </router-link>
                   </div>
@@ -82,6 +82,37 @@
                           <p
                               v-for="(message, index) in fieldErrors('name', 'first_name')"
                               :key="`name-error-${index}`"
+                              class="auth-text-error auth-font-body-sm auth-text-body-sm"
+                              role="alert"
+                          >
+                              {{ message }}
+                          </p>
+                      </div>
+                      <!-- Field: Username -->
+                      <div class="auth-flex auth-flex-col auth-gap-1.5">
+                          <label
+                              class="auth-font-label-sm auth-text-label-sm auth-uppercase auth-tracking-wider auth-text-on-surface-variant auth-flex auth-items-center auth-gap-1"
+                              for="username"
+                          >
+                              Username
+                          </label>
+                          <div class="auth-relative auth-flex auth-items-center">
+                              <span
+                                  class="auth-absolute auth-left-3.5 auth-text-outline auth-text-[20px] auth-pointer-events-none bi bi-at"
+                              ></span>
+                              <input
+                                  class="auth-w-full auth-h-11 auth-pl-11 auth-pr-4 auth-bg-surface-container auth-rounded-lg auth-font-body-md auth-text-body-md auth-text-on-surface placeholder:auth-text-outline-variant focus:auth-outline-none focus:auth-bg-surface-variant auth-transition-all auth-shadow-inner"
+                                  id="username"
+                                  v-model="formData.username"
+                                  placeholder="Choose a username"
+                                  type="text"
+                                  autocomplete="username"
+                                  required
+                              />
+                          </div>
+                          <p
+                              v-for="(message, index) in fieldErrors('username')"
+                              :key="`username-error-${index}`"
                               class="auth-text-error auth-font-body-sm auth-text-body-sm"
                               role="alert"
                           >
@@ -277,6 +308,7 @@
       return {
         formData: {
           name: '',
+          username: '',
           email: '',
           password: '',
           password_confirmation: '',
@@ -341,6 +373,7 @@
       hasFieldErrors() {
         return [
           ...this.fieldErrors('name', 'first_name'),
+          ...this.fieldErrors('username'),
           ...this.fieldErrors('email', 'identifier'),
           ...this.passwordFieldErrors(),
           ...this.confirmationFieldErrors(),

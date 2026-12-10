@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <title>@yield('title', 'Destinaytion Watch movies & TV shows online or stream')</title>
+    <title>@yield('title', 'Movie Lover Watch movies & TV shows online or stream')</title>
     <meta charset="utf-8">
 	<meta http-equiv="X-UA-Compatible" content="IE=Edge">
 	<meta name="viewport" content="width=device-width, initial-scale=1">

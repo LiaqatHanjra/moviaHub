@@ -1,5 +1,5 @@
-@extends('guest.moviehub')
-
+@extends('guest.movielover')
+    
 @section('title', 'Reset Password')
 
 @section('content')
@@ -11,7 +11,7 @@
                     <span class="mv-w-9 mv-h-9 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center">
                         <span class="bi bi-play-fill"></span>
                     </span>
-                    <span class="mv-font-headline-md mv-text-on-surface">Movie<span class="mv-text-primary">Hub</span></span>
+                    <span class="mv-font-headline-md mv-text-on-surface">Movie<span class="mv-text-primary">Lover   </span></span>
                 </a>
                 <h1 class="mv-font-headline-lg mv-text-on-surface mv-mb-1p5">Choose a new password</h1>
             </div>

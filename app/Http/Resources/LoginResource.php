@@ -17,6 +17,7 @@ class LoginResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
+            'username' => $this->username,
             'email' => $this->email,
             'mobile' => $this->phone,
             'gender' => $this->gender,

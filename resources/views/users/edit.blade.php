@@ -63,6 +63,13 @@
                                     @enderror
                                 </div>
                                 <div class="mb-3">
+                                    <label for="username" class="form-label fw-bold">Username</label>
+                                    <input type="text" class="form-control ps-2 @error('username') is-invalid @enderror" name="username" value="{{ old('username', $user->username) }}" required minlength="3" maxlength="30" placeholder="Enter username">
+                                    @error('username')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <div class="mb-3">
                                     <label for="email" class="form-label fw-bold">Email</label>
                                     <input type="email" class="form-control ps-2 @error('email') is-invalid @enderror" name="email" value="{{ old('email', $user->email) }}" readonly>
                                     @error('email')

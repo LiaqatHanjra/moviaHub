@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name', 'MovieHub') }}</title>
+    <title>{{ config('app.name', 'MovieLover') }}</title>
     <link rel="icon" type="image/png" href="{{ asset('backend/assets/images/favicon.png') }}">
     <link href="https://fonts.googleapis.com" rel="preconnect" />
     <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect" />

@@ -30,10 +30,10 @@
     <link href="{{ asset('backend/assets/css/select2.min.css')}}" rel="stylesheet" />
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.min.css') }}">
     <link rel="stylesheet" href="{{ asset('backend/assets/css/style.css') }}">
-    <link rel="stylesheet" href="{{ asset('backend/assets/css/moviehub-admin.css') }}">
+    <link rel="stylesheet" href="{{ asset('backend/assets/css/movielover-admin.css') }}">
 </head>
 
-<body data-bvite="theme-CeruleanBlue" data-bs-theme="dark" class="layout-border svgstroke-a layout-default moviehub-admin">
+<body data-bvite="theme-CeruleanBlue" data-bs-theme="dark" class="layout-border svgstroke-a layout-default movielover-admin">
     <main class="container-fluid px-0" style="min-height: 100vh">
         @include('layouts.sidebar')
         @include('layouts.header')

@@ -769,7 +769,7 @@
                                           Under Rs. 50 TVOD Vault
                                       </h3>
                                       <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant">
-                                          Weekly rotating budget hits. Instant 48-hour rental window using your MovieHub
+                                          Weekly rotating budget hits. Instant 48-hour rental window using your MovieLover
                                           wallet.
                                       </p>
                                       <div

@@ -1,4 +1,4 @@
-@extends('guest.moviehub')
+@extends('guest.movielover')
 
 @section('title', 'Login')
 
@@ -98,7 +98,7 @@
             <span class="mv-text-c28550 bi bi-play-fill"></span></div>
               </div>
               <span class="mv-font-headline-md mv-text-headline-md mv-tracking-tight mv-text-on-surface">
-                Movie<span class="mv-text-primary mv-font-headline-xl-mobile mv-sm-font-headline-xl">Hub</span>
+                Movie<span class="mv-text-primary mv-font-headline-xl-mobile mv-sm-font-headline-xl">Lover</span>
               </span>
               </a>
             </div>

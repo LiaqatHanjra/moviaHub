@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Frontend;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Profile;
+use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
@@ -19,6 +20,7 @@ class ProfileController extends Controller
         return response()->json([
             'first_name' => $firstName,
             'last_name' => $lastName,
+            'username' => $user->username,
             'email' => $user->email,
             'phone' => $user->phone,
             'gender' => $user->gender,
@@ -33,6 +35,7 @@ class ProfileController extends Controller
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'nullable|string|max:255',
+            'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[A-Za-z0-9_]+$/', Rule::unique('users', 'username')->ignore($user->id)],
             'phone' => 'nullable|string|max:30',
             'gender' => 'nullable|string|max:30',
             'address' => 'nullable|string|max:1000',
@@ -41,6 +44,7 @@ class ProfileController extends Controller
 
         $user->update([
             'name' => trim($validated['first_name'] . ' ' . ($validated['last_name'] ?? '')),
+            'username' => $validated['username'],
             'gender' => $validated['gender'] ?? null,
             'phone' => $validated['phone'] ?? null,
             'address' => $validated['address'] ?? null,
@@ -61,6 +65,7 @@ class ProfileController extends Controller
             'profile' => [
                 'first_name' => $validated['first_name'],
                 'last_name' => $validated['last_name'] ?? '',
+                'username' => $user->username,
                 'email' => $user->email,
                 'phone' => $user->phone,
                 'gender' => $user->gender,

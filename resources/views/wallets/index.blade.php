@@ -10,6 +10,7 @@
                     <thead>
                         <tr>
                             <th>User</th>
+                            <th>Username</th>
                             <th>Contact Number</th>
                             <th>Balance</th>
                             <th class="text-center">Action</th>
@@ -61,6 +62,7 @@
                 ajax: '{{ route('admin.wallets.index') }}',
                 columns: [
                     { data: 'user', name: 'name', searchable: true },
+                    { data: 'username', name: 'username', searchable: true },
                     { data: 'phone', name: 'users.phone', searchable: false },
                     { data: 'balance', name: 'balance', searchable: false },
                     { data: 'action', name: 'action', orderable: false, searchable: false, className: 'text-center' }

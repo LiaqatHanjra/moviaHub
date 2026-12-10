@@ -16,6 +16,7 @@
                     <thead>
                         <tr>
                             <th>User</th>
+                            <th>Username</th>
                             <th>Contact Number</th>
                             <th>Gender</th>
                             <th>Status</th>
@@ -42,6 +43,7 @@
                 ajax: '{{ route('admin.users.index') }}',
                 columns: [
                     { data: 'user', name: 'name', orderable: true, searchable: true },
+                    { data: 'username', name: 'username', orderable: true, searchable: true },
                     { data: 'contact_number', name: 'phone', orderable: true, searchable: false },
                     { data: 'gender', name: 'gender', orderable: true, searchable: false },
                     { data: 'status', name: 'status', orderable: true, searchable: false },

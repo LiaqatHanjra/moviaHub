@@ -6,7 +6,7 @@
           <div class="mv-w-9 mv-h-9 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center mv-shadow-da2bcf mv-group-hover-scale-105 mv-transition-transform">
             <span class="mv-text-c28550 bi bi-play-fill"></span>
           </div>
-          <span class="mv-font-headline-sm mv-text-headline-sm mv-font-bold mv-tracking-tight mv-text-on-surface">Movie<span class="mv-text-primary">Hub</span></span>
+          <span class="mv-font-headline-sm mv-text-headline-sm mv-font-bold mv-tracking-tight mv-text-on-surface">Movie<span class="mv-text-primary">Lover</span></span>
         </router-link>
         <nav class="d-none d-xl-flex align-items-center mv-gap-space-xs">
           <router-link

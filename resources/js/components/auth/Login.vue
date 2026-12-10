@@ -124,7 +124,7 @@
                                     <span
                                         class="auth-font-headline-md auth-text-headline-md auth-tracking-tight auth-text-on-surface auth-flex auth-items-center auth-font-bold"
                                     >
-                                        Movie<span class="auth-text-primary-container">Hub</span>
+                                        Movie<span class="auth-text-primary-container">Lover</span>
                                     </span>
                                 </router-link>
                             </div>

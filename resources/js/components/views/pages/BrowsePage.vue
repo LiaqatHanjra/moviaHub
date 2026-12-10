@@ -241,7 +241,7 @@
 
         </div>
       </section>
-      <!-- 6. WHY MOVIEHUB / FAST PAY-PER-VIEW PERKS -->
+      <!-- 6. WHY MOVIELOVER / FAST PAY-PER-VIEW PERKS -->
       <section class="mv-w-full mv-px-margin-mobile mv-md-px-margin-mobile mv-sm-px-margin mv-py-space-xl mv-max-w-7xl mx-auto">
         <div class="mv-p-space-lg mv-md-p-space-xl mv-rounded-2xl mv-bg-surface-container mv-relative overflow-hidden mv-shadow-xl">
           <!-- Glow ambient backdrop -->
@@ -255,7 +255,7 @@
               Zero Monthly Commitments. Only Pay for What You Stream.
             </h2>
             <p class="mv-font-body-md mv-text-body-md mv-text-on-surface-variant mt-2">
-              MovieHub eliminates expensive recurring subscriptions. Rent any cinematic blockbuster starting at just Rs.
+              MovieLover eliminates expensive recurring subscriptions. Rent any cinematic blockbuster starting at just Rs.
               50 and stream immediately across all your personal devices.
             </p>
           </div>

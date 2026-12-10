@@ -32,6 +32,8 @@
                         <div class="col-md-4 ps-4">
                             <h6 class="fw-bold">First Name</h6>
                             <p>{{ explode(' ', $user->name)[0] ?? 'Not specified' }}</p>
+                            <h6 class="fw-bold">Username</h6>
+                            <p>{{ $user->username ?: 'Not specified' }}</p>
                             <h6 class="fw-bold">Email</h6>
                             <p>{{ $user->email }}</p>
                             <h6 class="fw-bold">Date of Birth</h6>

@@ -38,7 +38,7 @@
                 <h2 id="profile-details-heading" class="mv-font-title-lg mv-text-title-lg mv-font-bold mv-text-on-surface mb-1">
                   {{ fullName || 'Your Profile' }}
                 </h2>
-                <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mb-0">{{ profile.email || 'No email address' }}</p>
+                <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mb-0">{{ profile.username ? '@' + profile.username + ' · ' : '' }}{{ profile.email || 'No email address' }}</p>
               </div>
             </div>
             <button
@@ -111,6 +111,18 @@
                     autocomplete="family-name"
                   />
                   <div v-if="errors.last_name" class="invalid-feedback d-block">{{ errors.last_name[0] }}</div>
+                </div>
+                <div class="col-12">
+                  <label for="profileUsername" class="form-label">Username</label>
+                  <input
+                    id="profileUsername"
+                    v-model="editProfile.username"
+                    class="form-control"
+                    type="text"
+                    autocomplete="username"
+                    required
+                  />
+                  <div v-if="errors.username" class="invalid-feedback d-block">{{ errors.username[0] }}</div>
                 </div>
                 <div class="col-12">
                   <label for="profileEmail" class="form-label">Email</label>
@@ -212,6 +224,7 @@ import { toast } from 'vue3-toastify';
 const emptyProfile = () => ({
   first_name: '',
   last_name: '',
+  username: '',
   email: '',
   phone: '',
   gender: '',
@@ -288,7 +301,7 @@ export default {
       this.errors = {};
 
       const formData = new FormData();
-      ['first_name', 'last_name', 'phone', 'gender', 'address'].forEach((field) => {
+      ['first_name', 'last_name', 'username', 'phone', 'gender', 'address'].forEach((field) => {
         formData.append(field, this.editProfile[field] || '');
       });
       if (this.imageFile) {

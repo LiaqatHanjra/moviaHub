@@ -18,9 +18,16 @@ class UsersController extends Controller
         if ($request->ajax()) {
             $users = User::with(['profile'])->whereNot('admin', 1)
                 ->orderBy('id', 'desc')
-                ->select(['id', 'name', 'email', 'phone', 'gender', 'is_banned', 'is_subscribe', 'status']);
+                ->select(['id', 'name', 'username', 'email', 'phone', 'gender', 'is_banned', 'is_subscribe', 'status']);
 
             return DataTables::of($users)
+                ->filterColumn('name', function ($query, $keyword) {
+                    $query->where(function ($q) use ($keyword) {
+                        $q->where('name', 'like', "%{$keyword}%")
+                            ->orWhere('username', 'like', "%{$keyword}%")
+                            ->orWhere('email', 'like', "%{$keyword}%");
+                    });
+                })
                 ->addColumn('user', function ($user) {
                     $profileImage = $user->profile && $user->profile->image
                         ? $user->profile->image
@@ -34,6 +41,7 @@ class UsersController extends Controller
                             </div>
                         </div>';
                 })
+                ->editColumn('username', fn ($user) => $user->username ? e($user->username) : '--')
                 ->addColumn('contact_number', function ($user) { // Match Blade's 'contact_number'
                     return $user->phone ? e($user->phone) : '--';
                 })
@@ -82,6 +90,7 @@ class UsersController extends Controller
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
+            'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[A-Za-z0-9_]+$/', 'unique:users,username'],
             'email' => 'required|string|email|max:255|unique:users,email',
             'password' => 'required|string|min:8|confirmed',
             'phone' => 'nullable|string|max:20',
@@ -95,6 +104,7 @@ class UsersController extends Controller
 
         $userData = [
             'name' => $validated['first_name'] . ' ' . $validated['last_name'],
+            'username' => $validated['username'],
             'email' => $validated['email'],
             'password' => Hash::make($validated['password']),
             'phone' => $validated['phone'],
@@ -150,6 +160,7 @@ class UsersController extends Controller
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
+            'username' => ['required', 'string', 'min:3', 'max:30', 'regex:/^[A-Za-z0-9_]+$/', 'unique:users,username,' . $user->id],
             'email' => 'required|string|email|max:255|unique:users,email,' . $user->id,
             'phone' => 'nullable|string|max:20',
             'gender' => 'nullable|in:male,female,other',
@@ -162,6 +173,7 @@ class UsersController extends Controller
 
         $userData = [
             'name' => $validated['first_name'] . ' ' . $validated['last_name'],
+            'username' => $validated['username'],
             'email' => $validated['email'],
             'phone' => $validated['phone'],
             'gender' => $validated['gender'],
