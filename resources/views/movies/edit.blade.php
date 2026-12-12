@@ -84,6 +84,27 @@
                             </div>
                         </div>
 
+                        <div class="mb-3">
+                            <label for="screenshots" class="form-label fw-bold">Screenshots (optional)</label>
+                            @if ($movie->screenshots)
+                                <div class="d-flex flex-wrap gap-3 mb-2">
+                                    @foreach ($movie->screenshots as $index => $screenshot)
+                                        <label class="d-flex flex-column gap-1">
+                                            <img src="{{ Storage::disk('s3')->url($screenshot) }}" alt="Movie screenshot {{ $loop->iteration }}" style="width: 150px; height: 85px; object-fit: cover;">
+                                            <span><input type="checkbox" name="remove_screenshots[]" value="{{ $index }}" {{ in_array($index, old('remove_screenshots', [])) ? 'checked' : '' }}> Remove</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            @endif
+                            <input type="file" name="screenshots[]" id="screenshots" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+                            <div class="form-text">New screenshots are added to the existing collection.</div>
+                            @error('screenshots')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                            @error('screenshots.*')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="mb-3">
@@ -111,11 +132,12 @@
                                     <select name="language" class="form-select  @error('language') is-invalid @enderror">
                                         <option value="">Select Language</option>
                                         <option value="English" {{ old('language', $movie->language) == 'English' ? 'selected' : '' }}>English</option>
+                                        <option value="English/Hindi" {{ old('language', $movie->language) == 'English/Hindi' ? 'selected' : '' }}>English/Hindi</option>
                                         <option value="Hindi" {{ old('language', $movie->language) == 'Hindi' ? 'selected' : '' }}>Hindi</option>
                                         <option value="Korean" {{ old('language', $movie->language) == 'Korean' ? 'selected' : '' }}>Korean</option>
-                                        <option value="Spanish" {{ old('language', $movie->language) == 'Spanish' ? 'selected' : '' }}>Spanish</option>
-                                        <option value="French" {{ old('language', $movie->language) == 'French' ? 'selected' : '' }}>French</option>
-                                        <option value="Japanese" {{ old('language', $movie->language) == 'Japanese' ? 'selected' : '' }}>Japanese</option>
+                                        <option value="Korean/Hindi" {{ old('language', $movie->language) == 'Korean/Hindi' ? 'selected' : '' }}>Korean/Hindi</option>
+                                        <option value="Panjabi" {{ old('language', $movie->language) == 'Panjabi' ? 'selected' : '' }}>Panjabi</option>
+                                        <option value="South/Indian" {{ old('language', $movie->language) == 'South/Indian' ? 'selected' : '' }}>South/Indian</option>  
                                     </select>
                                     </fieldset>
                                     @error('language')

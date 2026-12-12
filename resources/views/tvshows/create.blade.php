@@ -109,16 +109,18 @@
                                             <option value="">Select Language</option>
                                             <option value="English" {{ old('language') == 'English' ? 'selected' : '' }}>
                                                 English</option>
+                                            <option value="English/Hindi" {{ old('language') == 'English/Hindi' ? 'selected' : '' }}>
+                                                English/Hindi</option>   
                                             <option value="Hindi" {{ old('language') == 'Hindi' ? 'selected' : '' }}>
                                                 Hindi</option>
                                             <option value="Korean" {{ old('language') == 'Korean' ? 'selected' : '' }}>
                                                 Korean</option>
-                                            <option value="Spanish" {{ old('language') == 'Spanish' ? 'selected' : '' }}>
-                                                Spanish</option>
-                                            <option value="French" {{ old('language') == 'French' ? 'selected' : '' }}>
-                                                French</option>
-                                            <option value="Japanese"
-                                                {{ old('language') == 'Japanese' ? 'selected' : '' }}>Japanese</option>
+                                            <option value="Korean/Hindi" {{ old('language') == 'Korean/Hindi' ? 'selected' : '' }}>
+                                                Korean/Hindi</option>
+                                            <option value="Panjabi" {{ old('language') == 'Panjabi' ? 'selected' : '' }}>
+                                                Panjabi</option>
+                                            <option value="South/Indian" {{ old('language') == 'South/Indian' ? 'selected' : '' }}>
+                                                South/Indian</option>
                                         </select>
                                     </fieldset>
                                     @error('language')

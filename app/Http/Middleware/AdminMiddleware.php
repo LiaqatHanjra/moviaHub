@@ -15,10 +15,23 @@ class AdminMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        if (auth()->check() && auth()->user()->admin) {
-            return $next($request);
+        if (!auth()->check()) {
+            return redirect()->guest(route('login'));
         }
 
-        abort(404, 'Only admin can access to backend.');
+        if (!auth()->user()->admin) {
+            abort(404, 'Only admin can access to backend.');
+        }
+
+        $expiresAt = $request->session()->get('admin_login_expires_at');
+        if (!$expiresAt || now()->timestamp >= $expiresAt) {
+            auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('status', 'Your session expired. Please log in again.');
+        }
+
+        return $next($request);
     }
 }

@@ -60,6 +60,15 @@
                 </p>
 
               </template>
+              <template #after-description>
+                <section v-if="movie.screenshots && movie.screenshots.length" class="movie-screenshots">
+                  <h2>Screenshots</h2>
+                  <div class="movie-screenshots-list">
+                    <img v-for="(screenshot, index) in movie.screenshots" :key="screenshot"
+                      :src="screenshot" :alt="`${movie.name} screenshot ${index + 1}`" loading="lazy" />
+                  </div>
+                </section>
+              </template>
             </ContentDetailHero>
 
             <section class="d-flex flex-column mv-gap-space-md">
@@ -234,6 +243,32 @@ export default {
 </script>
 
 <style scoped>
+.movie-screenshots {
+  margin-top: 1.25rem;
+}
+
+.movie-screenshots h2 {
+  margin: 0 0 0.45rem;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.movie-screenshots-list {
+  display: flex;
+  gap: 0.35rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+}
+
+.movie-screenshots-list img {
+  flex: 0 0 clamp(8rem, 22%, 15rem);
+  width: clamp(8rem, 22%, 15rem);
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 0.25rem;
+}
+
 .detail-actions {
   display: flex;
   flex-wrap: wrap;

@@ -132,6 +132,10 @@ class MoviDetailResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'description' => strip_tags($this->description),
+            'screenshots' => array_map(
+                fn ($path) => \Illuminate\Support\Facades\Storage::disk('s3')->url($path),
+                $this->screenshots ?? []
+            ),
             'trailer_url_type' => $this->trailer_url_type,
             'type' => $this->type,
             'movie_access' => $this->movie_access,

@@ -114,6 +114,17 @@
                                 </div>
                             </div>
                         </div>
+                        
+                        <div class="mb-3">
+                            <label for="screenshots" class="form-label fw-bold">Screenshots (optional)</label>
+                            <input type="file" name="screenshots[]" id="screenshots" class="form-control" accept="image/jpeg,image/png,image/gif,image/webp" multiple>
+                            @error('screenshots')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                            @error('screenshots.*')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
                         <div class="row">
                             <div class="col-md-12">
                                 <div class="mb-3">
@@ -152,18 +163,20 @@
                                         <select name="language"
                                             class="form-select ps-2 @error('language') is-invalid @enderror" required>
                                             <option value="">Select Language</option>
+                                            <option value="English/Hindi" {{ old('language') == 'English/Hindi' ? 'selected' : '' }}>
+                                                English/Hindi</option>
                                             <option value="English" {{ old('language') == 'English' ? 'selected' : '' }}>
                                                 English</option>
                                             <option value="Hindi" {{ old('language') == 'Hindi' ? 'selected' : '' }}>
                                                 Hindi</option>
+                                            <option value="Korean/Hindi" {{ old('language') == 'Korean/Hindi' ? 'selected' : '' }}>
+                                                Korean/Hindi</option>
                                             <option value="Korean" {{ old('language') == 'Korean' ? 'selected' : '' }}>
                                                 Korean</option>
-                                            <option value="Spanish" {{ old('language') == 'Spanish' ? 'selected' : '' }}>
-                                                Spanish</option>
-                                            <option value="French" {{ old('language') == 'French' ? 'selected' : '' }}>
-                                                French</option>
-                                            <option value="Japanese"
-                                                {{ old('language') == 'Japanese' ? 'selected' : '' }}>Japanese</option>
+                                            <option value="Panjabi" {{ old('language') == 'Panjabi' ? 'selected' : '' }}>
+                                                Panjabi</option>
+                                            <option value="South/Indian"
+                                                {{ old('language') == 'South/Indian' ? 'selected' : '' }}>South/Indian</option>
                                         </select>
                                         @error('language')
                                             <div class="invalid-feedback d-block">{{ $message }}</div>

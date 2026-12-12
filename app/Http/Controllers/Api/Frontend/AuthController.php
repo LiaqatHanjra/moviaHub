@@ -90,7 +90,8 @@ class AuthController extends Controller
         $profile = Profile::where('user_id', $user->id)->first();
         $user->profile = $profile;
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $expiresAt = $user->admin ? now()->addHours(72) : null;
+        $token = $user->createToken('auth_token', ['*'], $expiresAt)->plainTextToken;
         $user['token'] = $token;
 
         Auth::login($user, $request->boolean('remember'));

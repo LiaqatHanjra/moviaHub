@@ -236,8 +236,17 @@ const loginForm = document.getElementById('loginForm');
 loginForm?.addEventListener('submit', async function (event) {
     event.preventDefault();
     const button = document.getElementById('loginSubmitBtn');
+    const buttonText = document.getElementById('btnText');
+    const buttonSpinner = document.getElementById('btnSpinner');
     const alertBox = document.getElementById('formAlert');
     if (alertBox) alertBox.remove();
+    let redirecting = false;
+
+    const setLoading = (loading) => {
+        if (button) button.disabled = loading;
+        if (buttonText) buttonText.textContent = loading ? 'Logging in...' : 'Login';
+        if (buttonSpinner) buttonSpinner.classList.toggle('d-none', !loading);
+    };
 
     const showMessage = (message, ok) => {
         const box = document.createElement('div');
@@ -249,7 +258,7 @@ loginForm?.addEventListener('submit', async function (event) {
         loginForm.prepend(box);
     };
 
-    if (button) button.disabled = true;
+    setLoading(true);
     try {
         const response = await fetch('/api/login', {
             method: 'POST',
@@ -296,6 +305,7 @@ loginForm?.addEventListener('submit', async function (event) {
                 webLogin.appendChild(input);
             });
             document.body.appendChild(webLogin);
+            redirecting = true;
             webLogin.submit();
             return;
         }
@@ -303,11 +313,12 @@ loginForm?.addEventListener('submit', async function (event) {
         const next = new URLSearchParams(window.location.search).get('next');
         const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '';
         const landing = @json(route('frontend.root'));
+        redirecting = true;
         window.location.href = (!safeNext || safeNext === '/' || safeNext === '/browse') ? landing : safeNext;
     } catch (error) {
         showMessage('Unable to reach the login service.', false);
     } finally {
-        if (button) button.disabled = false;
+        if (!redirecting) setLoading(false);
     }
 });
 </script>

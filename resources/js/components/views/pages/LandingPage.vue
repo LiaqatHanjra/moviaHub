@@ -484,9 +484,9 @@ export default {
       mobileMoviesRequestId: 0,
       mobileShortcuts: [
         { label: 'Punjabi', className: 'shortcut-punjabi', languages: 'punjabi' },
-        { label: 'Bollywood', className: 'shortcut-bollywood', languages: 'hindi' },
-        { label: 'South', className: 'shortcut-south', languages: ['tamil', 'telugu', 'malayalam', 'kannada'] },
-        { label: 'Hollywood', className: 'shortcut-hollywood', languages: 'english' },
+        { label: 'Bollywood', className: 'shortcut-bollywood', languages: ['Hindi','English/Hindi', 'Korean/Hindi'] },
+        { label: 'South', className: 'shortcut-south', languages: ['South/Indian'] },
+        { label: 'Hollywood', className: 'shortcut-hollywood', languages: ['English','Korean'] },
       ],
     };
   },

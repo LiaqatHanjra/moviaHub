@@ -31,8 +31,6 @@ class LoginController extends Controller
         }
 
         $credentials = $request->only('email', 'password');
-        // $remember = $request->has('remember');
-
         if (!Auth::attempt($credentials)) {
             return back()
                 ->withErrors(['email' => 'These credentials do not match our records.'])
@@ -48,12 +46,16 @@ class LoginController extends Controller
                 ->withInput($request->only('email'));
         }
 
+        $request->session()->regenerate();
+
         AdminLog::create([
             'user_id' => $user->id,
             'username' => $user->name,
             'email' => $user->email,
             'login_at' => Carbon::now(),
         ]);
+
+        $request->session()->put('admin_login_expires_at', now()->addHours(72)->timestamp);
 
         return redirect()->route('admin.dashboard.index')->with('success', 'Welcome back, ' . $user->name . '!');
 

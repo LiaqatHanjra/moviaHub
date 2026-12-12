@@ -148,6 +148,8 @@ class MovieController extends Controller
             'name' => 'required|string|max:255',
             'tmdb_id' => 'nullable|string|max:50',
             'description' => 'nullable|string',
+            'screenshots' => 'nullable|array',
+            'screenshots.*' => 'required|file|image|mimes:jpeg,png,jpg,gif,webp',
             'poster_url' => 'required|file|image|mimes:jpeg,png,jpg,gif,webp',
             'thumbnail_url' => 'required|file|image|mimes:jpeg,png,jpg,gif,webp',
             'language' => 'nullable|string|max:100',
@@ -202,6 +204,7 @@ class MovieController extends Controller
             [
                 'poster_url' => $poster_url_value,
                 'thumbnail_url' => $thumbnail_url_value,
+                'screenshots' => $this->storeScreenshots($request),
                 'type' => 'movie',
                 'created_by' => auth()->id(),
             ]
@@ -287,6 +290,10 @@ class MovieController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'nullable|string|max:255',
             'description' => 'nullable|string',
+            'screenshots' => 'nullable|array',
+            'screenshots.*' => 'required|file|image|mimes:jpeg,png,jpg,gif,webp',
+            'remove_screenshots' => 'nullable|array',
+            'remove_screenshots.*' => 'required|integer|min:0',
             'poster_url' => 'nullable',
             'thumbnail_url' => 'nullable',
             'trailer_url_type' => 'nullable',
@@ -409,6 +416,16 @@ class MovieController extends Controller
             $movie->thumbnail_url = $request->thumbnail_url ?? $movie->thumbnail_url;
         }
 
+        $screenshots = $movie->screenshots ?? [];
+        $removedScreenshots = [];
+        foreach ($request->input('remove_screenshots', []) as $index) {
+            if (array_key_exists($index, $screenshots)) {
+                $removedScreenshots[] = $screenshots[$index];
+                unset($screenshots[$index]);
+            }
+        }
+        $movie->screenshots = array_merge(array_values($screenshots), $this->storeScreenshots($request));
+
         $movie->name = $request->name ?? $movie->name;
         $movie->tmdb_id = $request->tmdb_id ?? $movie->tmdb_id;
         $movie->description = $request->description ?? $movie->description;
@@ -417,6 +434,9 @@ class MovieController extends Controller
         $movie->release_date = $request->release_date ?? $movie->release_date;
         $movie->status = $request->status ?? $movie->status;
         $movie->save();
+        if ($removedScreenshots) {
+            Storage::disk('s3')->delete($removedScreenshots);
+        }
         // Add new actors
         if ($request->actors) {
             $actors = array_unique($request->actors);
@@ -459,6 +479,16 @@ class MovieController extends Controller
         }
 
         return redirect()->route('admin.movies.index')->with('success', 'Movie updated successfully.');
+    }
+
+    private function storeScreenshots(Request $request): array
+    {
+        $paths = [];
+        foreach ($request->file('screenshots', []) as $screenshot) {
+            $paths[] = $screenshot->store('movies/screenshots', 's3');
+        }
+
+        return $paths;
     }
 
     /**

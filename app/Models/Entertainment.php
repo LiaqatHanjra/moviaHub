@@ -18,6 +18,7 @@ class Entertainment extends BaseModel
         'name',
         'tmdb_id',
         'description',
+        'screenshots',
         'trailer_url_type',
         'trailer_url',
         'poster_url',
@@ -49,6 +50,7 @@ class Entertainment extends BaseModel
         'status' => 'boolean',
         'is_restricted' => 'boolean',
         'release_date' => 'date',
+        'screenshots' => 'array',
     ];
 
     public function entertainmentGenerMappings()

@@ -24,6 +24,7 @@
       <h2>Description</h2>
       <p>{{ item.description }}</p>
     </section>
+    <slot name="after-description"></slot>
   </section>
 </template>
 
