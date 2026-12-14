@@ -8,10 +8,7 @@
         <div class="mv-rounded-2xl mv-bg-surface-container-low mv-p-6 mv-sm-p-9 mv-shadow-2xl">
             <div class="d-flex flex-column align-items-center text-center mv-mb-7">
                 <a href="{{ route('login') }}" class="d-flex align-items-center mv-gap-2 mb-3 text-decoration-none">
-                    <span class="mv-w-9 mv-h-9 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center">
-                        <span class="bi bi-play-fill"></span>
-                    </span>
-                    <span class="mv-font-headline-md mv-text-on-surface">Movie<span class="mv-text-primary">Lover</span></span>
+                    <img src="{{ asset('backend/assets/images/movie_lover_shop_logo.png') }}" alt="MovieLover" width="180" style="max-width: 100%; height: auto;">
                 </a>
                 <h1 class="mv-font-headline-lg mv-text-on-surface mv-mb-1p5">Reset Password</h1>
                 <p class="mv-font-body-md mv-text-on-surface-variant">Enter your email and we will send a reset link.</p>

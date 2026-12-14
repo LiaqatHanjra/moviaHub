@@ -91,15 +91,8 @@
           <!-- Top Brand Header -->
           <div class="d-flex flex-column align-items-center text-center mv-mb-7">
             <div class="d-flex align-items-center mv-gap-2 mb-3 mv-group mv-cursor-pointer">
-              <div
-                class="mv-w-10 mv-h-10 mv-rounded-xl overflow-hidden mv-shadow-lg mv-shadow-primary-container_30 d-flex align-items-center justify-content-center mv-bg-surface-container">
-                <a href="/">
-                  <div class="mv-w-9 mv-h-9 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center mv-shadow-da2bcf mv-group-hover-scale-105 mv-transition-transform">
-            <span class="mv-text-c28550 bi bi-play-fill"></span></div>
-              </div>
-              <span class="mv-font-headline-md mv-text-headline-md mv-tracking-tight mv-text-on-surface">
-                Movie<span class="mv-text-primary mv-font-headline-xl-mobile mv-sm-font-headline-xl">Lover</span>
-              </span>
+              <a href="/">
+                <img src="{{ asset('backend/assets/images/movie_lover_shop_logo.png') }}" alt="MovieLover" width="180" style="max-width: 100%; height: auto;">
               </a>
             </div>
             <h1 class="mv-font-headline-lg-mobile mv-sm-font-headline-lg mv-text-headline-lg-mobile mv-sm-text-headline-lg mv-text-on-surface mv-mb-1p5 mv-tracking-tight">

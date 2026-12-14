@@ -3,10 +3,7 @@
     <div class="mv-h-16 mv-w-full mv-px-margin-mobile mv-sm-px-margin d-flex align-items-center justify-content-between mv-gap-space-xs mv-sm-gap-space-md">
       <div class="d-flex align-items-center mv-gap-space-md mv-xl-gap-space-xl">
         <router-link class="d-flex align-items-center mv-gap-space-sm mv-group" to="/">
-          <div class="mv-w-9 mv-h-9 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center mv-shadow-da2bcf mv-group-hover-scale-105 mv-transition-transform">
-            <span class="mv-text-c28550 bi bi-play-fill"></span>
-          </div>
-          <span class="mv-font-headline-sm mv-text-headline-sm mv-font-bold mv-tracking-tight mv-text-on-surface">Movie<span class="mv-text-primary">Lover</span></span>
+          <BrandLogo style="width: 140px" />
         </router-link>
        
       </div>
@@ -22,3 +19,6 @@
   </header>
 </template>
 
+<script setup>
+import BrandLogo from '../BrandLogo.vue';
+</script>

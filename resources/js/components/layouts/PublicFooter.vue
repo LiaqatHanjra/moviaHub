@@ -4,10 +4,7 @@
       <div class="d-grid mv-grid-cols-1 mv-gap-gutter-mobile mv-sm-gap-gutter mv-mb-space-xl mv-sm-grid-cols-2">
         <div class="d-flex flex-column mv-gap-space-sm">
           <router-link class="d-flex align-items-center mv-gap-space-sm text-decoration-none" to="/">
-            <div class="mv-w-8 mv-h-8 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center">
-              <span class="mv-text-c79a76 bi bi-play-fill"></span>
-            </div>
-            <span class="mv-font-headline-sm mv-text-headline-sm mv-font-bold mv-text-on-surface">Movie<span class="mv-text-primary">Lover</span></span>
+            <BrandLogo />
           </router-link>
           <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mv-max-w-xs mt-1">Next-generation cinematic streaming and pay-per-view rentals in 4K HDR. Stream instantly or download offline.</p>
         </div>
@@ -28,3 +25,7 @@
     </div>
   </footer>
 </template>
+
+<script setup>
+import BrandLogo from '../BrandLogo.vue';
+</script>

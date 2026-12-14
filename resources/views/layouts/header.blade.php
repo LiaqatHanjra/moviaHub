@@ -14,8 +14,7 @@
                 </svg>
             </button>
             <a href="{{ route('admin.dashboard.index') }}" class="brand-icon text-decoration-none d-flex align-items-center mh-brand">
-                <span class="mh-mark"><span class="bi bi-shield"></span></span>
-                <span class="mh-word">Movie<span>Lover</span></span>
+                <img src="{{ asset('backend/assets/images/movie_lover_shop_logo.png') }}" alt="MovieLover" width="160" style="max-width: 100%; height: auto;">
             </a>
         </div>
     </div>

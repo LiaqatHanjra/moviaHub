@@ -116,16 +116,7 @@
                         <div class="auth-flex auth-flex-col auth-items-center auth-text-center auth-mb-7">
                             <div class="auth-flex auth-items-center auth-gap-2 auth-mb-4 auth-group auth-cursor-pointer">
                                 <router-link to="/" class="auth-flex auth-items-center auth-gap-2.5">
-                                    <div
-                                        class="auth-w-9 auth-h-9 auth-rounded-lg auth-bg-primary-container auth-flex auth-items-center auth-justify-center auth-shadow-[0_0_16px_rgba(49,152,220,0.35)] group-hover:auth-scale-105 auth-transition-transform"
-                                    >
-                                        <span class="auth-text-white-container auth-text-[22px] bi bi-play-fill"></span>
-                                    </div>
-                                    <span
-                                        class="auth-font-headline-md auth-text-headline-md auth-tracking-tight auth-text-on-surface auth-flex auth-items-center auth-font-bold"
-                                    >
-                                        Movie<span class="auth-text-primary-container">Lover</span>
-                                    </span>
+                                    <BrandLogo />
                                 </router-link>
                             </div>
                                 <h1
@@ -280,11 +271,13 @@
   </template>
 
   <script>
+  import BrandLogo from '../BrandLogo.vue';
   import GuestLayout from '../layouts/GuestLayout.vue';
   import axios from 'axios';
 
   export default {
     components: {
+      BrandLogo,
       GuestLayout,
     },
     data() {

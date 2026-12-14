@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
     {
         // Create a regular user
         $regularUser = User::create([
-            'name' => 'Regular User',
+            'name' => 'Test User',
             'email' => 'user@example.com',
             'password' => Hash::make('secret'),
             'email_verified_at' => now(),

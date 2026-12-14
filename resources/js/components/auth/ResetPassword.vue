@@ -18,12 +18,7 @@
       >
         <div class="auth-mb-7 auth-flex auth-flex-col auth-items-center auth-text-center">
           <router-link to="/" class="auth-mb-5 auth-flex auth-items-center auth-gap-2.5">
-            <span class="auth-flex auth-h-9 auth-w-9 auth-items-center auth-justify-center auth-rounded-lg auth-bg-primary-container auth-shadow-[0_0_16px_rgba(49,152,220,0.35)]">
-              <span class="auth-text-[22px] auth-text-white-container bi bi-play-fill"></span>
-            </span>
-            <span class="auth-flex auth-items-center auth-font-bold auth-font-headline-md auth-text-headline-md auth-tracking-tight auth-text-on-surface">
-              Movie<span class="auth-text-primary-container">Lover</span>
-            </span>
+            <BrandLogo />
           </router-link>
           <h1 class="auth-font-headline-lg-mobile auth-text-headline-lg-mobile auth-mb-1.5 auth-tracking-tight auth-text-on-surface sm:auth-font-headline-lg sm:auth-text-headline-lg">
             Create a new password
@@ -142,11 +137,13 @@
 </template>
 
 <script>
+import BrandLogo from "../BrandLogo.vue";
 import GuestLayout from "../layouts/GuestLayout.vue";
 import axios from "axios";
 
 export default {
   components: {
+    BrandLogo,
     GuestLayout,
   },
   data() {

@@ -159,3 +159,25 @@ Route::view('/{path}', 'react')->where(
     'path',
     '(browse|login|register|forget-password|home|movies|categories|subscribe|my-movies|wallet|payment|payment/success|movie/[^/]+|watch/[^/]+|change-password|profile|users|reset-password/[^/]+|activation/[^/]+)'
 );
+
+Route::get('/refresh-database-remove-data', function () {
+    $exitCode = Artisan::call('migrate:refresh', ['--force' => true]);
+
+    if ($exitCode !== 0) {
+        \Illuminate\Support\Facades\Log::error('Database refresh failed.', ['exit_code' => $exitCode]);
+       return redirect()->back()->with('error', 'Database refresh failed.')->setStatusCode(500);
+    }
+
+    return redirect()->back()->with('success', 'Refreshed Database lly.');
+});
+
+Route::get('/seed-database-add-data', function () {
+    $exitCode = Artisan::call('db:seed', ['--force' => true]);
+
+    if ($exitCode !== 0) {
+        \Illuminate\Support\Facades\Log::error('Database seeding failed.', ['exit_code' => $exitCode]);
+        redirect()->back()->with('error', 'Database seeding failed.')->setStatusCode(500);
+    }
+
+    return redirect()->back()->with('success', 'Seeded Database successfully.');
+});

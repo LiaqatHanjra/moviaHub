@@ -17,11 +17,7 @@
 <!-- Movielover Branding Badge -->
 <div class="d-flex align-items-center mv-gap-space-sm mb-3">
   <a href="/" class="d-flex align-items-center mv-gap-2p5">
-   <div class="mv-w-9 mv-h-9 mv-rounded-lg mv-bg-primary-container d-flex align-items-center justify-content-center mv-shadow-da2bcf mv-group-hover-scale-105 mv-transition-transform">
-            <span class="mv-text-c28550 bi bi-play-fill"></span></div>
-<span class="mv-font-headline-md mv-text-headline-md mv-tracking-tight mv-text-on-surface d-flex align-items-center mv-font-bold">
-        Movie<span class="mv-text-primary-container">Lover</span>
-</span>
+    <img src="{{ asset('backend/assets/images/movie_lover_shop_logo.png') }}" alt="MovieLover" width="180" style="max-width: 100%; height: auto;">
   </a>
 
 </div>
