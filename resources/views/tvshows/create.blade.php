@@ -107,20 +107,15 @@
                                         <select name="language"
                                             class="form-select ps-2 @error('language') is-invalid @enderror" required>
                                             <option value="">Select Language</option>
-                                            <option value="English" {{ old('language') == 'English' ? 'selected' : '' }}>
-                                                English</option>
                                             <option value="English/Hindi" {{ old('language') == 'English/Hindi' ? 'selected' : '' }}>
-                                                English/Hindi</option>   
-                                            <option value="Hindi" {{ old('language') == 'Hindi' ? 'selected' : '' }}>
-                                                Hindi</option>
-                                            <option value="Korean" {{ old('language') == 'Korean' ? 'selected' : '' }}>
-                                                Korean</option>
-                                            <option value="Korean/Hindi" {{ old('language') == 'Korean/Hindi' ? 'selected' : '' }}>
-                                                Korean/Hindi</option>
+                                                English/Hindi</option>  
                                             <option value="Panjabi" {{ old('language') == 'Panjabi' ? 'selected' : '' }}>
                                                 Panjabi</option>
-                                            <option value="South/Indian" {{ old('language') == 'South/Indian' ? 'selected' : '' }}>
-                                                South/Indian</option>
+                                            <option value="Hindi" {{ old('language') == 'Hindi' ? 'selected' : '' }}>
+                                                Hindi</option>
+                                            
+                                            <option value="Hindi/South" {{ old('language') == 'Hindi/South' ? 'selected' : '' }}>
+                                                Hindi/South</option>
                                         </select>
                                     </fieldset>
                                     @error('language')

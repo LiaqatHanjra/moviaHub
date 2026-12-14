@@ -131,13 +131,11 @@
                                     <fieldset class="form-icon-group left-icon position-relative">
                                     <select name="language" class="form-select  @error('language') is-invalid @enderror">
                                         <option value="">Select Language</option>
-                                        <option value="English" {{ old('language', $movie->language) == 'English' ? 'selected' : '' }}>English</option>
                                         <option value="English/Hindi" {{ old('language', $movie->language) == 'English/Hindi' ? 'selected' : '' }}>English/Hindi</option>
-                                        <option value="Hindi" {{ old('language', $movie->language) == 'Hindi' ? 'selected' : '' }}>Hindi</option>
-                                        <option value="Korean" {{ old('language', $movie->language) == 'Korean' ? 'selected' : '' }}>Korean</option>
-                                        <option value="Korean/Hindi" {{ old('language', $movie->language) == 'Korean/Hindi' ? 'selected' : '' }}>Korean/Hindi</option>
                                         <option value="Panjabi" {{ old('language', $movie->language) == 'Panjabi' ? 'selected' : '' }}>Panjabi</option>
-                                        <option value="South/Indian" {{ old('language', $movie->language) == 'South/Indian' ? 'selected' : '' }}>South/Indian</option>  
+                                        <option value="Hindi" {{ old('language', $movie->language) == 'Hindi' ? 'selected' : '' }}>Hindi</option>
+                                        
+                                        <option value="Hindi/South" {{ old('language', $movie->language) == 'Hindi/South' ? 'selected' : '' }}>Hindi/South</option>  
                                     </select>
                                     </fieldset>
                                     @error('language')

@@ -483,10 +483,10 @@ export default {
       mobileMoviePagination: { current_page: 1, last_page: 1 },
       mobileMoviesRequestId: 0,
       mobileShortcuts: [
-        { label: 'Punjabi', className: 'shortcut-punjabi', languages: 'punjabi' },
-        { label: 'Bollywood', className: 'shortcut-bollywood', languages: ['Hindi','English/Hindi', 'Korean/Hindi'] },
-        { label: 'South', className: 'shortcut-south', languages: ['South/Indian'] },
-        { label: 'Hollywood', className: 'shortcut-hollywood', languages: ['English','Korean'] },
+        { label: 'Punjabi', className: 'shortcut-punjabi', languages: 'Punjabi' },
+        { label: 'Bollywood', className: 'shortcut-bollywood', languages: 'Hindi' },
+        { label: 'South', className: 'shortcut-south', languages: 'Hindi/South' },
+        { label: 'Hollywood', className: 'shortcut-hollywood', languages: 'English/Hindi' },
       ],
     };
   },

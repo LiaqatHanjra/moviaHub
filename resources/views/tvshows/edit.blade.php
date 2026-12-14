@@ -137,27 +137,18 @@
                                         class="form-select @error('language') is-invalid @enderror"
                                         >
                                         <option value="">Select Language</option>
-                                        <option value="English"
-                                            {{ old('language', $tvshow->language) == 'English' ? 'selected' : '' }}>
-                                            English</option>
                                         <option value="English/Hindi"
                                             {{ old('language', $tvshow->language) == 'English/Hindi' ? 'selected' : '' }}>
-                                            English/Hindi</option>   
-                                        <option value="Hindi"
-                                            {{ old('language', $tvshow->language) == 'Hindi' ? 'selected' : '' }}>
-                                            Hindi</option>
-                                        <option value="Korean"
-                                            {{ old('language', $tvshow->language) == 'Korean' ? 'selected' : '' }}>
-                                            Korean</option>
-                                        <option value="Korean/Hindi"
-                                            {{ old('language', $tvshow->language) == 'Korean/Hindi' ? 'selected' : '' }}>
-                                            Korean/Hindi</option>
+                                            English/Hindi</option> 
                                         <option value="Panjabi"
                                             {{ old('language', $tvshow->language) == 'Panjabi' ? 'selected' : '' }}>
                                             Panjabi</option>
-                                        <option value="South/Indian"
-                                            {{ old('language', $tvshow->language) == 'South/Indian' ? 'selected' : '' }}>
-                                            South/Indian</option>                                  
+                                        <option value="Hindi"
+                                            {{ old('language', $tvshow->language) == 'Hindi' ? 'selected' : '' }}>
+                                            Hindi</option>                                    
+                                        <option value="Hindi/South"
+                                            {{ old('language', $tvshow->language) == 'Hindi/South' ? 'selected' : '' }}>
+                                            Hindi/South</option>                                  
                                     </select>
                                     </fieldset>
                                     @error('language')
