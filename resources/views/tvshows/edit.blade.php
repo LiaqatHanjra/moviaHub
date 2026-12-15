@@ -140,9 +140,9 @@
                                         <option value="English/Hindi"
                                             {{ old('language', $tvshow->language) == 'English/Hindi' ? 'selected' : '' }}>
                                             English/Hindi</option> 
-                                        <option value="Panjabi"
-                                            {{ old('language', $tvshow->language) == 'Panjabi' ? 'selected' : '' }}>
-                                            Panjabi</option>
+                                        <option value="Punjabi"
+                                            {{ old('language', $tvshow->language) == 'Punjabi' ? 'selected' : '' }}>
+                                            Punjabi</option>
                                         <option value="Hindi"
                                             {{ old('language', $tvshow->language) == 'Hindi' ? 'selected' : '' }}>
                                             Hindi</option>                                    

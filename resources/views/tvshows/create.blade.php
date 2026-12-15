@@ -109,8 +109,8 @@
                                             <option value="">Select Language</option>
                                             <option value="English/Hindi" {{ old('language') == 'English/Hindi' ? 'selected' : '' }}>
                                                 English/Hindi</option>  
-                                            <option value="Panjabi" {{ old('language') == 'Panjabi' ? 'selected' : '' }}>
-                                                Panjabi</option>
+                                            <option value="Punjabi" {{ old('language') == 'Punjabi' ? 'selected' : '' }}>
+                                                Punjabi</option>
                                             <option value="Hindi" {{ old('language') == 'Hindi' ? 'selected' : '' }}>
                                                 Hindi</option>
                                             

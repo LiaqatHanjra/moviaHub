@@ -132,7 +132,7 @@
                                     <select name="language" class="form-select  @error('language') is-invalid @enderror">
                                         <option value="">Select Language</option>
                                         <option value="English/Hindi" {{ old('language', $movie->language) == 'English/Hindi' ? 'selected' : '' }}>English/Hindi</option>
-                                        <option value="Panjabi" {{ old('language', $movie->language) == 'Panjabi' ? 'selected' : '' }}>Panjabi</option>
+                                        <option value="Punjabi" {{ old('language', $movie->language) == 'Punjabi' ? 'selected' : '' }}>Punjabi</option>
                                         <option value="Hindi" {{ old('language', $movie->language) == 'Hindi' ? 'selected' : '' }}>Hindi</option>
                                         
                                         <option value="Hindi/South" {{ old('language', $movie->language) == 'Hindi/South' ? 'selected' : '' }}>Hindi/South</option>  
