@@ -84,16 +84,6 @@
               <span class="bi bi-exclamation-circle"></span>
               <p>{{ sourceError || 'No playable video is available for this selection.' }}</p>
             </div>
-            <button
-              v-if="activeSource"
-              type="button"
-              class="player-fullscreen"
-              aria-label="Enter fullscreen"
-              title="Enter fullscreen"
-              @click="toggleFullscreen"
-            >
-              <span class="bi bi-fullscreen"></span>
-            </button>
           </div>
 
           <div class="d-flex flex-wrap align-items-center justify-content-between mv-gap-space-sm">
