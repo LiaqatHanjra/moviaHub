@@ -2,7 +2,9 @@
     <div>
         <GlobalLoader />
         <router-view v-slot="{ Component }">
-            <component :is="Component" :key="$route.fullPath" />
+            <keep-alive include="HomePage">
+                <component :is="Component" :key="$route.fullPath" />
+            </keep-alive>
         </router-view>
     </div>
 </template>

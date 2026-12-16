@@ -62,6 +62,8 @@
                 serverSide: true,
                 lengthChange: true,
                 pageLength: 10,
+                stateSave: true,
+                stateDuration: -1,
                 ajax: "{{ route('admin.movies.index') }}",
                 columns: [{
                         data: 'image_name',
