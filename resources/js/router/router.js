@@ -30,6 +30,7 @@ import PaymentSuccessPage from '../components/views/pages/PaymentSuccessPage.vue
 const routes = [
     {
         path:'/',
+        alias: '/login',
         component:Login,
         meta: {
             title: 'Login',
@@ -244,6 +245,11 @@ router.beforeEach((to, from, next) => {
 
     const authRequired = !publicPages.includes(to.path);
 
+    if (token && (to.path === '/' || to.path === '/login')) {
+        next({ path: '/home', replace: true });
+        return;
+    }
+
       // Handle specific routes with tokens
     if (to.path.startsWith('/activation') || to.path.startsWith('/reset-password')) {
         next();
@@ -263,6 +269,13 @@ router.beforeEach((to, from, next) => {
       } else {
         next(); // for admin user
       }
+});
+
+window.addEventListener('pageshow', (event) => {
+    if (event.persisted && localStorage.getItem('token') &&
+        (window.location.pathname === '/' || window.location.pathname === '/login')) {
+        router.replace('/home');
+    }
 });
 
 router.afterEach((to) => {

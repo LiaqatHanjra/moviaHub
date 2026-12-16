@@ -215,6 +215,14 @@
   </main>
 
 <script>
+window.addEventListener('pageshow', function (event) {
+    if (event.persisted) {
+        window.location.reload();
+    } else if (localStorage.getItem('token') && localStorage.getItem('admin') !== 'true') {
+        window.location.replace('/home');
+    }
+});
+
 document.getElementById('togglePasswordBtn')?.addEventListener('click', function () {
     const pwd = document.getElementById('passwordInput');
     const icon = document.getElementById('pwdEyeIcon');

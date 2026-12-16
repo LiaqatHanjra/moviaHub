@@ -13,9 +13,14 @@ use Carbon\Carbon;
 
 class LoginController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        return view('auth.login');
+        if (Auth::check() && Auth::user()->admin &&
+            $request->session()->get('admin_login_expires_at', 0) > now()->timestamp) {
+            return redirect()->route('admin.dashboard.index');
+        }
+
+        return response()->view('auth.login')->header('Cache-Control', 'no-store, private');
     }
     public function login(Request $request)
     {
