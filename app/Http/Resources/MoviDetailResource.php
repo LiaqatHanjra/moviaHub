@@ -11,6 +11,7 @@ use App\Models\Subscription;
 use App\Models\EntertainmentDownload;
 use App\Models\Like;
 use App\Models\UserMovies;
+use App\Models\SiteSetting;
 use App\Http\Resources\CastCrewListResource;
 use App\Http\Resources\GenresResource;
 use App\Http\Resources\MovieResource;
@@ -182,7 +183,7 @@ class MoviDetailResource extends JsonResource
             'wallet_balance' => $user
                 ? (float) \App\Models\UserWallet::where('user_id', $user->id)->value('balance')
                 : 0,
-            'rental_price' => (float) config('services.stripe.movie_rental_price', 50),
+            'rental_price' => SiteSetting::rentalPrice(),
             'stripe_minimum_charge' => (float) config('services.stripe.minimum_charge', 150),
             'currency' => strtoupper((string) config('services.stripe.currency', 'pkr')),
 

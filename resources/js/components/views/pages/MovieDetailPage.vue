@@ -208,6 +208,7 @@ export default {
       try {
         await axios.post('/api/payments/wallet-purchase', {
           movie_id: this.movie.id,
+          amount: this.movie.rental_price,
         });
         await this.fetchMovie({ silent: true });
       } catch (error) {

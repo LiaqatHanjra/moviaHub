@@ -40,7 +40,10 @@ to `http://localhost:8000/api/payments/stripe/webhook`. Wallet top-ups and movie
 Checkout; successful payments are recorded by the signed webhook and verified again when the
 customer returns to the site. Keep the Stripe secret and webhook secret out of client-side code.
 Movies marked `Free` remain playable without a purchase; other movies require library ownership,
-and their default rental price is controlled by `MOVIE_RENTAL_PRICE`.
+and their rental price is managed by an administrator under Site Settings. The price applies to
+paid movies and series, including wallet and card purchases. Until it is saved there,
+`MOVIE_RENTAL_PRICE` supplies the default. Existing Stripe checkout sessions retain their original
+price if the setting changes.
 Stripe may reject charges that convert to less than USD 0.50. With the default Rs 50 rental price,
 the checkout charges the configured `STRIPE_MINIMUM_CHARGE` (Rs 150 by default), applies Rs 50 to
 the movie purchase, and credits the remainder to the user's wallet. Wallet top-ups must also meet

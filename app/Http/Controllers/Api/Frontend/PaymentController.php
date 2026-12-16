@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Frontend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Entertainment;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\UserMovies;
 use App\Models\UserWallet;
@@ -73,7 +74,7 @@ class PaymentController extends Controller
                 ], 409);
             }
 
-            $moviePriceMinor = $this->toMinorUnits(config('services.stripe.movie_rental_price', 50));
+            $moviePriceMinor = $this->toMinorUnits(SiteSetting::rentalPrice());
             if ($moviePriceMinor < 1) {
                 return response()->json(['message' => 'The movie rental price is not configured correctly.'], 500);
             }
@@ -145,6 +146,7 @@ class PaymentController extends Controller
     {
         $validated = $request->validate([
             'movie_id' => ['required', 'integer'],
+            'amount' => ['nullable', 'numeric', 'decimal:0,2'],
         ]);
         $user = $request->user();
         $movie = Entertainment::query()
@@ -155,7 +157,13 @@ class PaymentController extends Controller
         if (strtolower((string) $movie->movie_access) === 'free') {
             return response()->json(['message' => 'Free movies do not require purchase.'], 422);
         }
-        $amountMinor = $this->toMinorUnits(config('services.stripe.movie_rental_price', 50));
+        $amountMinor = $this->toMinorUnits(SiteSetting::rentalPrice());
+        if ($amountMinor < 1) {
+            return response()->json(['message' => 'The movie rental price is not configured correctly.'], 500);
+        }
+        if (isset($validated['amount']) && $this->toMinorUnits($validated['amount']) !== $amountMinor) {
+            return response()->json(['message' => 'The movie rental price has changed. Refresh the page and try again.'], 422);
+        }
 
         $purchase = DB::transaction(function () use ($user, $movie, $amountMinor): array {
             User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();

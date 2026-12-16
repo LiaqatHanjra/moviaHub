@@ -14,6 +14,21 @@ class SiteSetting extends Model
 
     protected $casts = ['value' => 'array'];
 
+    public const RENTAL_PRICE_SLUG = 'rental-price';
+
+    public static function rentalPrice(): float
+    {
+        $attributes = request()->attributes;
+
+        if (!$attributes->has(self::RENTAL_PRICE_SLUG)) {
+            $setting = self::where('slug', self::RENTAL_PRICE_SLUG)->first();
+            $price = $setting ? $setting->value['amount'] : config('services.stripe.movie_rental_price', 50);
+            $attributes->set(self::RENTAL_PRICE_SLUG, (float) $price);
+        }
+
+        return $attributes->get(self::RENTAL_PRICE_SLUG);
+    }
+
     public static function getValueBySlug($slug)
     {
         $setting = self::where('slug', $slug)->first();

@@ -11,14 +11,33 @@ class SiteSettingController extends Controller
 
     public function settings()
     {
-        return view("settings.settings");
+        return view("settings.settings", ['rentalPrice' => SiteSetting::rentalPrice()]);
+    }
+
+    public function updateRentalPrice(Request $request)
+    {
+        $validated = $request->validate([
+            'rental_price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:10000'],
+        ]);
+
+        SiteSetting::updateOrCreate(
+            ['slug' => SiteSetting::RENTAL_PRICE_SLUG],
+            [
+                'name' => 'Rental Price',
+                'position' => 0,
+                'value' => ['amount' => number_format((float) $validated['rental_price'], 2, '.', '')],
+            ]
+        );
+        $request->attributes->remove(SiteSetting::RENTAL_PRICE_SLUG);
+
+        return redirect()->route('admin.settings')->with('success', 'Rental price updated successfully.');
     }
 
     public function addSettingValues(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:255',
+            'slug' => 'required|string|max:255|not_in:' . SiteSetting::RENTAL_PRICE_SLUG,
             'position' => 'nullable|integer',
             'value' => 'nullable|array',
             'value.*' => 'integer',

@@ -11,6 +11,7 @@ use App\Models\Genre;
 use App\Models\Banner;
 use App\Models\CastCrew;
 use App\Models\Episode;
+use App\Models\SiteSetting;
 use App\Http\Resources\TVShowListResource;
 use App\Http\Resources\EpisodesResource;
 use App\Http\Resources\SeriesSummaryResource;
@@ -397,7 +398,7 @@ class MovieResourceController extends Controller
         $data['wallet_balance'] = $user
             ? (float) \App\Models\UserWallet::where('user_id', $user->id)->value('balance')
             : 0;
-        $data['rental_price'] = (float) config('services.stripe.movie_rental_price', 50);
+        $data['rental_price'] = SiteSetting::rentalPrice();
         $data['stripe_minimum_charge'] = (float) config('services.stripe.minimum_charge', 150);
         $data['currency'] = strtoupper((string) config('services.stripe.currency', 'pkr'));
         $data['episodes'] = $episodes->map(fn ($episode) => [

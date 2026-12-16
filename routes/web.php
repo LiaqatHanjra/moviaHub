@@ -135,6 +135,7 @@ Route::prefix('admin')->group(function () {
 
         // settings Routes
         Route::get('site/settings', [App\Http\Controllers\Admin\SiteSettingController::class, 'settings'])->name('settings');
+        Route::post('site/settings/rental-price', [App\Http\Controllers\Admin\SiteSettingController::class, 'updateRentalPrice'])->name('settings.rental-price.update');
 
         Route::get('site/settings/values/{slug}', [App\Http\Controllers\Admin\SiteSettingController::class, 'getSettingBySlug'])->name('settings.values.show');
 

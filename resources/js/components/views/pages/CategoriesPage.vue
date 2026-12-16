@@ -739,10 +739,10 @@
                                       </div>
                                   </div>
                               </div>
-                              <!-- Spotlight 3: Under Rs. 50 Flash Rentals -->
+                              <!-- Spotlight 3: Flash Rentals -->
                               <div
                                   class="mv-group mv-relative mv-h-64 mv-rounded-xl overflow-hidden mv-cursor-pointer mv-shadow-xl d-flex flex-column justify-content-end mv-p-space-lg mv-bg-surface-container mv-transition-all mv-duration-300 mv-hover-ntranslate-y-1"
-                                  data-category="under rs 50 flash rentals budget cheap low price wallet friendly"
+                                  data-category="flash rentals budget cheap low price wallet friendly"
                               >
                                   <div
                                       class="mv-absolute mv-inset-0 mv-bg-cover mv-bg-center mv-transition-transform mv-duration-500 mv-group-hover-scale-105"
@@ -762,11 +762,11 @@
                                           >
                                           <span
                                               class="mv-px-2 mv-py-0p5 mv-bg-surface-container-high mv-text-on-surface-variant mv-font-label-sm mv-text-label-sm mv-rounded"
-                                              >From Rs. 29</span
+                                              >Wallet friendly</span
                                           >
                                       </div>
                                       <h3 class="mv-font-title-md mv-text-title-md mv-text-on-surface mv-font-bold">
-                                          Under Rs. 50 TVOD Vault
+                                          TVOD Vault
                                       </h3>
                                       <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant">
                                           Weekly rotating budget hits. Instant 48-hour rental window using your MovieLover

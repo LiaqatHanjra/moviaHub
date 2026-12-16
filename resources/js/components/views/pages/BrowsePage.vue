@@ -255,8 +255,8 @@
               Zero Monthly Commitments. Only Pay for What You Stream.
             </h2>
             <p class="mv-font-body-md mv-text-body-md mv-text-on-surface-variant mt-2">
-              MovieLover eliminates expensive recurring subscriptions. Rent any cinematic blockbuster starting at just Rs.
-              50 and stream immediately across all your personal devices.
+              MovieLover eliminates expensive recurring subscriptions. Rent a cinematic blockbuster
+              and stream immediately across all your personal devices.
             </p>
           </div>
           <div class="d-grid mv-grid-cols-1 mv-md-grid-cols-2 mv-lg-grid-cols-4 mv-gap-space-lg">

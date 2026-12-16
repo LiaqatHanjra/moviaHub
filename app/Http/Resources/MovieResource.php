@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use App\Models\WatchList;
 use App\Models\Like;
 use App\Models\UserMovies;
+use App\Models\SiteSetting;
 
 class MovieResource extends JsonResource
 {
@@ -94,7 +95,7 @@ class MovieResource extends JsonResource
             'rental_expires_at' => $purchase?->expiresAt()->toIso8601String(),
             'rental_remaining_days' => $purchase?->remainingDays(),
             'requires_purchase' => $requiresPurchase,
-            'rental_price' => (float) config('services.stripe.movie_rental_price', 50),
+            'rental_price' => SiteSetting::rentalPrice(),
             'currency' => strtoupper((string) config('services.stripe.currency', 'pkr')),
             'poster_image' => $this->poster_url ?? null,
             'thumbnail_image' => $this->thumbnail_url ?? null,

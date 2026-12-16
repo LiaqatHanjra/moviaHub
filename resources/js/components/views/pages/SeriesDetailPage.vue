@@ -162,7 +162,7 @@ export default {
       this.isPurchasing = true;
       this.purchaseError = '';
       try {
-        await axios.post('/api/payments/wallet-purchase', { movie_id: this.series.id });
+        await axios.post('/api/payments/wallet-purchase', { movie_id: this.series.id, amount: this.series.rental_price });
         await this.fetchSeries({ silent: true });
       } catch (error) {
         this.purchaseError = error.response?.data?.message || 'Unable to complete this wallet purchase.';

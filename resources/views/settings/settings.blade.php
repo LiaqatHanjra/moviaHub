@@ -1,12 +1,32 @@
 @extends('layouts.app')
 
-@section('title', 'List TV Shows')
+@section('title', 'Site Settings')
 @section('content')
     <div class="card mb-3">
         <div class="card-body">
             <div class="position-relative z-3 w-25 d-flex justify-content-between">
                 <h3>Site Settings</h3>
             </div>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="POST" action="{{ route('admin.settings.rental-price.update') }}">
+                @csrf
+                <label for="rentalPrice" class="form-label">Price per movie / series ({{ strtoupper(config('services.stripe.currency', 'pkr')) }})</label>
+                <div class="d-flex gap-2">
+                    <input type="number" class="form-control @error('rental_price') is-invalid @enderror" id="rentalPrice"
+                        name="rental_price" value="{{ old('rental_price', number_format($rentalPrice, 2, '.', '')) }}"
+                        min="0.01" max="10000" step="0.01" required>
+                    <button type="submit" class="btn btn-primary">Save price</button>
+                </div>
+                @error('rental_price')
+                    <div class="text-danger mt-2" role="alert">{{ $message }}</div>
+                @enderror
+                @if (session('success'))
+                    <div class="alert alert-success mt-3" role="status">{{ session('success') }}</div>
+                @endif
+            </form>
         </div>
     </div>
     <ul class="contacts list-unstyled">
