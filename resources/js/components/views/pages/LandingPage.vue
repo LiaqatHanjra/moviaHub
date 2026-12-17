@@ -452,7 +452,6 @@ export default {
       genres: [],
       bannerMovies: [],
       actionMovies: [],
-      horrorMovies: [],
       latestMovies: [],
       latestMoviePage: 0,
       activeBannerIndex: 0,
@@ -501,7 +500,6 @@ export default {
     featuredMovies() {
       return [
         ...this.actionMovies.map((movie) => ({ ...movie, category: 'Action' })),
-        ...this.horrorMovies.map((movie) => ({ ...movie, category: 'Horror' })),
       ];
     },
     featuredMoviePageCount() {
@@ -528,7 +526,6 @@ export default {
     this.fetchMovieBanners();
     this.fetchGenres();
     this.fetchCategoryMovies();
-    this.fetchLatestMovies();
     this.fetchWallet();
   },
   beforeUnmount() {
@@ -643,37 +640,16 @@ export default {
         if (requestId === this.mobileMoviesRequestId) this.mobileMoviesLoading = false;
       }
     },
-    fetchLatestMovies() {
-      axios.get('/api/latest-movies')
-        .then((response) => {
-          this.latestMovies = unwrapList(response.data);
-          this.latestMoviePage = 0;
-        })
-        .catch((error) => {
-          console.error('Error fetching latest movies:', error);
-          this.latestMoviesError = 'Unable to load latest movies.';
-        })
-        .finally(() => {
-          this.isLoadingLatestMovies = false;
-        });
-    },
+
     fetchCategoryMovies() {
       return Promise.all([
-        axios.get('/api/action-movies')
+        axios.get('/api/latest-movies', { params: { page: 1, per_page: 20 } })
           .then((response) => {
             this.actionMovies = unwrapList(response.data);
           })
           .catch((error) => {
             this.categoryMovieErrors++;
             console.error('Error fetching action movies:', error);
-          }),
-        axios.get('/api/horror-movies')
-          .then((response) => {
-            this.horrorMovies = unwrapList(response.data);
-          })
-          .catch((error) => {
-            this.categoryMovieErrors++;
-            console.error('Error fetching horror movies:', error);
           }),
       ]).finally(() => {
         this.isLoadingCategoryMovies = false;

@@ -28,6 +28,7 @@ class MovieScreenshotsTest extends TestCase
         DB::setDefaultConnection('screenshot_tests');
         (require database_path('migrations/2025_07_07_053618_create_entertainments_table.php'))->up();
         (require database_path('migrations/2026_12_12_000000_add_screenshots_to_entertainments_table.php'))->up();
+        (require database_path('migrations/2026_12_17_000000_add_latest_movie_order_to_entertainments_table.php'))->up();
 
         $this->diskRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'moviehub-screenshots-' . uniqid();
         Storage::set('s3', Storage::build([
@@ -52,6 +53,7 @@ class MovieScreenshotsTest extends TestCase
         $controller = app(MovieController::class);
         $controller->store($this->createRequest());
         $this->assertSame([], Entertainment::firstOrFail()->screenshots);
+        $this->assertSame(1, Entertainment::firstOrFail()->latest_movie_order);
 
         $request = $this->createRequest([UploadedFile::fake()->create('invalid.txt', 1, 'text/plain')]);
         $response = $controller->store($request);

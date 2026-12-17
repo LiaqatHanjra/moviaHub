@@ -40,7 +40,8 @@ class Entertainment extends BaseModel
         'enable_download_quality',
         'video_quality_url',
         'new',
-        'logo'
+        'logo',
+        'latest_movie_order',
 
     ];
 

@@ -19,6 +19,12 @@
                             <span class="mx-2">Movies</span>
                         </a>
                     </li>
+                    <li class="{{ request()->routeIs('admin.latest-movies.*') ? 'active' : '' }}">
+                        <a href="{{ route('admin.latest-movies.index') }}" aria-label="Latest Movies Order">
+                            <i class="bi bi-sort-down"></i>
+                            <span class="mx-2">Latest Movies</span>
+                        </a>
+                    </li>
                     <li class="{{ request()->routeIs('admin.tvshows.*') ? 'active' : '' }}">
                         <a href="{{ route('admin.tvshows.index') }}" aria-label="TV Shows">
                             <i class="bi bi-tv"></i>

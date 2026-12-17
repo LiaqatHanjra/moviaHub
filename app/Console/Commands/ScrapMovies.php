@@ -17,40 +17,29 @@ use Illuminate\Support\Str;
 
 class ScrapMovies extends Command
 {
-    protected $signature = 'scrape:movies {--limit=20 : Movies to save per language (15-25)}';
+    protected $signature = 'scrape:movies {--limit=30 : Movies to save per language (15-25)}';
     protected $description = 'Scrape movie data from TMDb API for multiple languages and save into the database';
 
     private $languages = [
-         'english' => [
+         'English/Hindi' => [
             'language_code' => 'en-US',
             'original_language' => 'en',
             'display_name' => 'English'
         ],
-         'hindi' => [
+         'Hindi' => [
             'language_code' => 'hi-IN',
             'original_language' => 'hi',
             'display_name' => 'Hindi'
         ],
-         'korean' => [
-            'language_code' => 'ko-KR',
-            'original_language' => 'ko',
-            'display_name' => 'Korean'
-        ],
-
-        'marathi' => [
-            'language_code' => 'mr-IN',
-            'original_language' => 'mr',
-            'display_name' => 'Marathi'
-        ],
-        'punjabi' => [
+        'Punjabi' => [
             'language_code' => 'pa-IN',
             'original_language' => 'pa',
             'display_name' => 'Punjabi'
         ],
-        'gujarati' => [
-            'language_code' => 'gu-IN',
-            'original_language' => 'gu',
-            'display_name' => 'Gujarati'
+        'Hindi/South' => [
+            'language_code' => 'ta-IN',
+            'original_language' => 'ta',
+            'display_name' => 'Tamil'
         ],
     ];
 

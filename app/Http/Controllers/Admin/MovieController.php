@@ -16,6 +16,7 @@ use App\Models\CastCrew;
 use App\Models\Country;
 use App\Models\EntertainmentCountry;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use App\Models\TempFile;
 use Aws\S3\S3Client;
 use Aws\Exception\AwsException;
@@ -23,6 +24,140 @@ use Illuminate\Support\Facades\Log;
 
 class MovieController extends Controller
 {
+    private const LATEST_MOVIES_PAGE_SIZE = 10;
+
+    public function latestMoviesOrder()
+    {
+        $movies = $this->orderedLatestMovies()
+            ->paginate(self::LATEST_MOVIES_PAGE_SIZE)
+            ->withQueryString();
+
+        return view('movies.latest-order', compact('movies'));
+    }
+
+    public function saveLatestMoviesOrder(Request $request)
+    {
+        $validated = $request->validate([
+            'page' => 'required|integer|min:1',
+            'movie_ids' => 'present|array',
+            'movie_ids.*' => 'required|integer|distinct',
+        ]);
+        $movieIds = array_map('intval', $validated['movie_ids']);
+        $page = (int) $validated['page'];
+
+        $saved = DB::transaction(function () use ($movieIds, $page) {
+            $movies = $this->orderedLatestMovies()
+                ->lockForUpdate()
+                ->get(['id', 'latest_movie_order']);
+
+            $allMovieIds = $movies->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $offset = ($page - 1) * self::LATEST_MOVIES_PAGE_SIZE;
+            $expectedPageIds = array_slice($allMovieIds, $offset, self::LATEST_MOVIES_PAGE_SIZE);
+            $submittedIds = $movieIds;
+            sort($expectedPageIds);
+            sort($submittedIds);
+
+            if ($offset > count($allMovieIds) || $expectedPageIds !== $submittedIds) {
+                return false;
+            }
+
+            $this->normalizeLatestMovieOrder($movies);
+            foreach ($movieIds as $index => $movieId) {
+                $position = $offset + $index + 1;
+                if ((int) $movies->firstWhere('id', $movieId)->latest_movie_order !== $position) {
+                    DB::table('entertainments')
+                        ->where('id', $movieId)
+                        ->update(['latest_movie_order' => $position]);
+                }
+            }
+
+            return true;
+        });
+
+        if (!$saved) {
+            return response()->json([
+                'message' => 'The movie list changed. Reload the page and try again.',
+            ], 422);
+        }
+
+        return response()->json(['message' => 'Latest movie order saved.']);
+    }
+
+    public function moveLatestMovie(Request $request)
+    {
+        $validated = $request->validate([
+            'movie_id' => 'required|integer',
+            'position' => 'required|integer|min:1',
+        ]);
+        $movieId = (int) $validated['movie_id'];
+        $position = (int) $validated['position'];
+
+        $result = DB::transaction(function () use ($movieId, $position) {
+            $movies = $this->orderedLatestMovies()
+                ->lockForUpdate()
+                ->get(['id', 'latest_movie_order']);
+            $movieIds = $movies->pluck('id')->map(fn ($id) => (int) $id)->all();
+            $movieIndex = array_search($movieId, $movieIds, true);
+
+            if ($movieIndex === false) {
+                abort(404);
+            }
+            if ($position > count($movieIds)) {
+                return false;
+            }
+
+            $this->normalizeLatestMovieOrder($movies);
+            $targetIndex = $position - 1;
+            if ($movieIndex !== $targetIndex) {
+                array_splice($movieIds, $movieIndex, 1);
+                array_splice($movieIds, $targetIndex, 0, [$movieId]);
+
+                $firstPosition = min($movieIndex, $targetIndex);
+                $lastPosition = max($movieIndex, $targetIndex);
+                for ($index = $firstPosition; $index <= $lastPosition; $index++) {
+                    DB::table('entertainments')
+                        ->where('id', $movieIds[$index])
+                        ->update(['latest_movie_order' => $index + 1]);
+                }
+            }
+
+            return true;
+        });
+
+        if (!$result) {
+            return response()->json([
+                'message' => 'Enter a position between 1 and the total number of movies.',
+            ], 422);
+        }
+
+        return response()->json([
+            'message' => 'Movie position updated.',
+            'page' => intdiv($position - 1, self::LATEST_MOVIES_PAGE_SIZE) + 1,
+        ]);
+    }
+
+    private function orderedLatestMovies()
+    {
+        return Entertainment::where('type', 'movie')
+            ->orderByRaw('CASE WHEN latest_movie_order IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('latest_movie_order')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
+
+    private function normalizeLatestMovieOrder($movies): void
+    {
+        foreach ($movies as $index => $movie) {
+            $position = $index + 1;
+            if ((int) $movie->latest_movie_order !== $position) {
+                DB::table('entertainments')
+                    ->where('id', $movie->id)
+                    ->update(['latest_movie_order' => $position]);
+                $movie->latest_movie_order = $position;
+            }
+        }
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -209,6 +344,16 @@ class MovieController extends Controller
                 'created_by' => auth()->id(),
             ]
         ));
+
+        DB::transaction(function () use ($movie) {
+            Entertainment::where('type', 'movie')
+                ->where('id', '!=', $movie->id)
+                ->whereNotNull('latest_movie_order')
+                ->increment('latest_movie_order');
+
+            $movie->latest_movie_order = 1;
+            $movie->save();
+        });
 
         // Attach actors, directors, genres, countries as before
         if ($request->actors) {

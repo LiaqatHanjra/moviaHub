@@ -340,18 +340,41 @@ class MoviesController extends Controller
             return response()->json([$top_10]);
     }
 
-    public function latestMovies()
+    public function latestMovies(Request $request)
     {
-            $latest_movies=[];
-            $movieIds = SiteSetting::getValueBySlug('latest-movies');
-            if($movieIds != null){
-                $topMovies = Entertainment::whereIn('id', $movieIds)->where('status', 1)->get();
-                $latest_movies = MovieResource::collection($topMovies);
-                $latest_movies = $latest_movies->toArray(request());
 
-            }
+         $request->validate([
+            'per_page' => 'sometimes|integer|min:1|max:100',
+        ]);
+        $user = getApiUser();
+        $movieList = Entertainment::query()
+            ->where('type', 'movie')
+            ->where('status', 1)
+            ->orderByRaw('CASE WHEN latest_movie_order IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('latest_movie_order')
+            ->orderBy('created_at', 'desc')
+            ->orderBy('id', 'desc')
+            ->with([
+                'entertainmentGenerMappings',
+                'entertainmentReviews',
+                'entertainmentTalentMappings',
+                'entertainmentStreamContentMappings',
+                'entertainmentDownloadMappings',
+                ]);
+        $movies = $movieList->paginate($request->input('per_page', 20));
+        $responseData = MovieResource::collection($movies);
 
-            return response()->json([$latest_movies]);
+        return response()->json([
+            'status' => true,
+            'data' => $responseData->items(),
+            'pagination' => [
+                'current_page' => $responseData->currentPage(),
+                'last_page' => $responseData->lastPage(),
+                'per_page' => $responseData->perPage(),
+                'total' => $responseData->total(),
+            ],
+            'message' => 'Movies list.',
+        ], 200);
     }
 
     public function papulerMovies()
