@@ -178,6 +178,11 @@
               label="Movie result pages" :current-page="mobileMoviePagination.current_page"
               :last-page="mobileMoviePagination.last_page" @change="changeMobileMoviePage" />
           </template>
+          <div class="mobile-results-back">
+            <button type="button" @click="backFromMobileResults">
+              <span class="bi bi-chevron-left" aria-hidden="true"></span> Back
+            </button>
+          </div>
         </section>
       </section>
       <!-- Content Workspace -->
@@ -475,6 +480,7 @@ export default {
       genreError: '',
       mobileResultMode: '',
       mobileResultTitle: '',
+      mobileResultPage: 1,
       mobileMovieFilters: {},
       mobileMovies: [],
       mobileMoviesLoading: false,
@@ -584,16 +590,42 @@ export default {
       this.mobileMoviesRequestId++;
       this.mobileResultMode = 'search';
       this.mobileResultTitle = `Search results for: ${this.searchQuery.trim()}`;
+      this.mobileResultPage = 1;
       this.searchCatalog();
       this.showMobileResults();
     },
     changeSearchPage(page) {
+      this.mobileResultPage = page;
       this.searchCatalog(page);
       this.showMobileResults();
     },
     changeMobileMoviePage(page) {
+      this.mobileResultPage = page;
       this.loadMobileMovies(page);
       this.showMobileResults();
+    },
+    backFromMobileResults() {
+      if (this.mobileResultPage > 1) {
+        const previousPage = this.mobileResultPage - 1;
+        if (this.mobileResultMode === 'search') {
+          this.changeSearchPage(previousPage);
+        } else {
+          this.changeMobileMoviePage(previousPage);
+        }
+        return;
+      }
+
+      this.mobileMoviesRequestId++;
+      this.clearSearch();
+      this.searchQuery = '';
+      this.mobileResultMode = '';
+      this.mobileResultTitle = '';
+      this.mobileMovieFilters = {};
+      this.mobileMovies = [];
+      this.mobileMoviesLoading = false;
+      this.mobileMoviesError = '';
+      this.mobileMoviePagination = { current_page: 1, last_page: 1 };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     selectMobileGenre(genre) {
       this.$refs.genresDialog.close();
@@ -604,6 +636,7 @@ export default {
       this.searchQuery = '';
       this.mobileResultMode = 'movies';
       this.mobileResultTitle = `${title} movies`;
+      this.mobileResultPage = 1;
       this.mobileMovieFilters = filters;
       this.loadMobileMovies(1);
       this.showMobileResults();
@@ -1151,6 +1184,28 @@ export default {
         border-radius: 0.4rem;
         background: #191d23;
         scroll-margin-top: 5rem;
+    }
+
+    .mobile-results-back {
+        position: fixed;
+        z-index: 20;
+        top: 60%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .mobile-results-back button {
+        padding: 0.65rem 1.25rem;
+        border: 0;
+        border-radius: 0.3rem;
+        background: #a7f51b;
+        color: #101600;
+        font-weight: 700;
+    }
+
+    .mobile-results-back button:focus-visible {
+        outline: 2px solid #fff;
+        outline-offset: 2px;
     }
 
     .mobile-results > h2,
