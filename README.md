@@ -55,3 +55,7 @@ before they can process payments.
 On successful payment, movie ownership is recorded in `user_movies`, the wallet balance is stored
 in `user_wallets`, and each ledger entry is written to `wallet_transactions` with a `wallet_id`
 reference to its wallet.
+
+Administrators can change the wallet support WhatsApp number under Site Settings. Enter the
+international number as 7 to 15 digits, including the country code and without `+` or a leading
+zero. The existing wallet contact number remains in use until an administrator saves a new one.

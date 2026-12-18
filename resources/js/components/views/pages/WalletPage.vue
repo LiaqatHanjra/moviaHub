@@ -18,8 +18,9 @@
         </div>
 
         <a
+          v-if="whatsappNumber"
           class="wallet-whatsapp-button"
-          href="https://wa.me/923056914146?text=Hi%2C%20I%20need%20help%20with%20my%20wallet%20balance."
+          :href="`https://wa.me/${whatsappNumber}?text=Hi%2C%20I%20need%20help%20with%20my%20wallet%20balance.`"
           target="_blank"
           rel="noopener noreferrer"
         >
@@ -27,6 +28,7 @@
           <span class="wallet-whatsapp-divider" aria-hidden="true"></span>
           <span>Message on WhatsApp</span>
         </a>
+        <p v-if="errorMessage" class="mv-text-error mb-0" role="alert">{{ errorMessage }}</p>
 
         <div class="mv-bg-surface-container-low mv-rounded-xl mv-p-space-lg mv-shadow-md d-flex flex-column mv-gap-space-md">
           <!-- <div>
@@ -125,6 +127,7 @@ export default {
       isLoading: true,
       isSubmitting: false,
       errorMessage: '',
+      whatsappNumber: '',
     };
   },
   async created() {
@@ -139,14 +142,13 @@ export default {
     async fetchWallet() {
       this.isLoading = true;
       try {
-        const [walletResponse, transactionsResponse] = await Promise.all([
-          axios.get('/api/my-wallet'),
-          axios.get('/api/transaction-history'),
-        ]);
+        const walletResponse = await axios.get('/api/my-wallet');
         this.wallet = walletResponse.data.wallet || { balance: 0 };
+        this.whatsappNumber = walletResponse.data.whatsapp_number;
         this.currency = walletResponse.data.currency || 'PKR';
         this.minimumTopup = Number(walletResponse.data.minimum_top_up) || 150;
         this.selectedAmount = Math.max(this.selectedAmount, this.minimumTopup);
+        const transactionsResponse = await axios.get('/api/transaction-history');
         this.transactions = transactionsResponse.data.transactions || [];
       } catch (error) {
         this.errorMessage = error.response?.data?.message || 'Unable to load your wallet.';

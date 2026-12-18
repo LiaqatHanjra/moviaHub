@@ -12,6 +12,7 @@ use App\Http\Resources\TVShowListResource;
 use App\Models\UserMovies;
 use App\Models\UserWallet;
 use App\Models\WalletTransaction;
+use App\Models\SiteSetting;
 
 class UserController extends Controller
 {
@@ -147,6 +148,7 @@ class UserController extends Controller
             'wallet' => $wallet,
             'currency' => strtoupper((string) config('services.stripe.currency', 'pkr')),
             'minimum_top_up' => (float) config('services.stripe.minimum_charge', 150),
+            'whatsapp_number' => SiteSetting::whatsappNumber(),
         ], 200);
     }
 

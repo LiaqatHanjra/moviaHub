@@ -29,6 +29,24 @@
             </form>
         </div>
     </div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="POST" action="{{ route('admin.settings.whatsapp-number.update') }}">
+                @csrf
+                <label for="whatsappNumber" class="form-label">Wallet WhatsApp number</label>
+                <div class="d-flex gap-2">
+                    <input type="text" inputmode="numeric" class="form-control @error('whatsapp_number') is-invalid @enderror"
+                        id="whatsappNumber" name="whatsapp_number" value="{{ old('whatsapp_number', $whatsappNumber) }}"
+                        pattern="[1-9][0-9]{6,14}" maxlength="15" required aria-describedby="whatsappNumberHelp">
+                    <button type="submit" class="btn btn-primary">Save number</button>
+                </div>
+                <div id="whatsappNumberHelp" class="form-text">Include the country code, using digits only without a plus sign or leading zero (e.g. 923001234567).</div>
+                @error('whatsapp_number')
+                    <div class="text-danger mt-2" role="alert">{{ $message }}</div>
+                @enderror
+            </form>
+        </div>
+    </div>
     <ul class="contacts list-unstyled">
         <li class="bg-card">
             <a class="flex-grow-1" href="{{ route('admin.site.banners') }}">

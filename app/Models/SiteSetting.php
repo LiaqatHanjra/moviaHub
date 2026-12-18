@@ -15,6 +15,15 @@ class SiteSetting extends Model
     protected $casts = ['value' => 'array'];
 
     public const RENTAL_PRICE_SLUG = 'rental-price';
+    public const WHATSAPP_NUMBER_SLUG = 'whatsapp-number';
+    public const DEFAULT_WHATSAPP_NUMBER = '923056914146';
+
+    public static function whatsappNumber(): string
+    {
+        $setting = self::where('slug', self::WHATSAPP_NUMBER_SLUG)->first();
+
+        return $setting ? $setting->value['number'] : self::DEFAULT_WHATSAPP_NUMBER;
+    }
 
     public static function rentalPrice(): float
     {

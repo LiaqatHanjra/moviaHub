@@ -11,7 +11,10 @@ class SiteSettingController extends Controller
 
     public function settings()
     {
-        return view("settings.settings", ['rentalPrice' => SiteSetting::rentalPrice()]);
+        return view("settings.settings", [
+            'rentalPrice' => SiteSetting::rentalPrice(),
+            'whatsappNumber' => SiteSetting::whatsappNumber(),
+        ]);
     }
 
     public function updateRentalPrice(Request $request)
@@ -33,11 +36,31 @@ class SiteSettingController extends Controller
         return redirect()->route('admin.settings')->with('success', 'Rental price updated successfully.');
     }
 
+    public function updateWhatsappNumber(Request $request)
+    {
+        $validated = $request->validate([
+            'whatsapp_number' => ['required', 'string', 'regex:/^[1-9][0-9]{6,14}$/'],
+        ], [
+            'whatsapp_number.regex' => 'Enter 7 to 15 digits, including the country code, without a plus sign or leading zero.',
+        ]);
+
+        SiteSetting::updateOrCreate(
+            ['slug' => SiteSetting::WHATSAPP_NUMBER_SLUG],
+            [
+                'name' => 'WhatsApp Number',
+                'position' => 0,
+                'value' => ['number' => $validated['whatsapp_number']],
+            ]
+        );
+
+        return redirect()->route('admin.settings')->with('success', 'WhatsApp number updated successfully.');
+    }
+
     public function addSettingValues(Request $request)
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|not_in:' . SiteSetting::RENTAL_PRICE_SLUG,
+            'slug' => 'required|string|max:255|not_in:' . SiteSetting::RENTAL_PRICE_SLUG . ',' . SiteSetting::WHATSAPP_NUMBER_SLUG,
             'position' => 'nullable|integer',
             'value' => 'nullable|array',
             'value.*' => 'integer',
