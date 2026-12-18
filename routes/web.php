@@ -75,6 +75,7 @@ Route::prefix('admin')->group(function () {
         Route::get('latest-movies/order', [MovieController::class, 'latestMoviesOrder'])->name('latest-movies.index');
         Route::post('latest-movies/order', [MovieController::class, 'saveLatestMoviesOrder'])->name('latest-movies.order');
         Route::post('latest-movies/move', [MovieController::class, 'moveLatestMovie'])->name('latest-movies.move');
+        Route::post('latest-movies/lock', [MovieController::class, 'setLatestMovieOrderLock'])->name('latest-movies.lock');
         Route::resource('movies', MovieController::class);
         Route::get('country-search', [MovieController::class, 'countrySearch'])->name('countries.search');
         Route::get('movies/{id}/upload', [MovieController::class, 'showUploadPage'])->name('movies.upload');

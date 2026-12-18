@@ -10,7 +10,8 @@
                     <button type="button" class="btn btn-primary rounded-1 create_movie_button z-3 opacity-100" id="saveMovieOrder">Save Order</button>
                 </div>
             </div>
-            <p class="mb-0 text-muted">Drag movies into the order shown by the latest movies API.</p>
+            <p class="mb-0 text-muted">Only active movies are shown. Drag to reorder, or move a movie to a position and lock it. Save a dragged order before moving or locking a movie.</p>
+            <p class="mb-0 text-muted">Locked positions stay fixed when possible. Deactivating a movie removes its lock.</p>
 
             <div id="movieOrderNotice" class="alert mt-3 d-none" role="status" aria-live="polite"></div>
             <div class="dataTables_wrapper dt-bootstrap5 no-footer mt-4">
@@ -20,12 +21,13 @@
                             <th scope="col" class="text-dark-emphasis bg-light-subtle" style="border-top-left-radius: 5px; border-bottom-left-radius: 5px;">#</th>
                             <th scope="col" class="text-dark-emphasis bg-light-subtle">Movie</th>
                             <th scope="col" class="text-dark-emphasis bg-light-subtle">Drag to reorder</th>
-                            <th scope="col" class="text-dark-emphasis bg-light-subtle" style="border-top-right-radius: 5px; border-bottom-right-radius: 5px;">Position</th>
+                            <th scope="col" class="text-dark-emphasis bg-light-subtle">Position</th>
+                            <th scope="col" class="text-dark-emphasis bg-light-subtle" style="border-top-right-radius: 5px; border-bottom-right-radius: 5px;">Lock</th>
                         </tr>
                     </thead>
                     <tbody id="movieOrderList" data-first-position="{{ $movies->firstItem() ?? 1 }}">
                         @foreach ($movies as $movie)
-                            <tr draggable="true" data-movie-id="{{ $movie->id }}">
+                            <tr draggable="{{ $movie->latest_movie_order_locked ? 'false' : 'true' }}" data-movie-id="{{ $movie->id }}" data-locked="{{ $movie->latest_movie_order_locked ? 'true' : 'false' }}">
                                 <td class="movie-order-number">{{ $movies->firstItem() + $loop->index }}</td>
                                 <td>
                                     <div class="d-flex align-items-center gap-3">
@@ -35,14 +37,21 @@
                                         <span>{{ $movie->name ?: 'Untitled movie' }}</span>
                                     </div>
                                 </td>
-                                <td><i class="bi bi-grip-vertical" aria-hidden="true"></i><span class="visually-hidden">Drag this movie</span></td>
+                                <td>
+                                    @if ($movie->latest_movie_order_locked)
+                                        <span class="text-muted">Locked</span>
+                                    @else
+                                        <i class="bi bi-grip-vertical" aria-hidden="true"></i><span class="visually-hidden">Drag this movie</span>
+                                    @endif
+                                </td>
                                 <td>
                                     <button
                                         type="button"
                                         class="btn btn-sm btn-outline-secondary movie-position-toggle"
                                         aria-label="Set position for {{ $movie->name ?: 'Untitled movie' }}"
                                         aria-expanded="false"
-                                        aria-controls="movie-position-{{ $movie->id }}">
+                                        aria-controls="movie-position-{{ $movie->id }}"
+                                        @disabled($movie->latest_movie_order_locked)>
                                         <i class="bi bi-three-dots-vertical" aria-hidden="true"></i>
                                     </button>
                                     <form id="movie-position-{{ $movie->id }}" class="movie-position-form d-none mt-2">
@@ -61,6 +70,14 @@
                                             <button type="submit" class="btn btn-sm btn-primary">Move</button>
                                         </div>
                                     </form>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-sm {{ $movie->latest_movie_order_locked ? 'btn-warning' : 'btn-outline-secondary' }} movie-lock-toggle"
+                                        aria-label="{{ $movie->latest_movie_order_locked ? 'Unlock' : 'Lock' }} position for {{ $movie->name ?: 'Untitled movie' }}"
+                                        aria-pressed="{{ $movie->latest_movie_order_locked ? 'true' : 'false' }}">
+                                        <i class="bi {{ $movie->latest_movie_order_locked ? 'bi-lock-fill' : 'bi-unlock' }}" aria-hidden="true"></i>
+                                        {{ $movie->latest_movie_order_locked ? 'Unlock' : 'Lock' }}
+                                    </button>
                                 </td>
                             </tr>
                         @endforeach
@@ -151,7 +168,12 @@
             const list = document.getElementById('movieOrderList');
             const saveButton = document.getElementById('saveMovieOrder');
             const notice = document.getElementById('movieOrderNotice');
+            let savedOrder = Array.from(list.rows).map(row => row.dataset.movieId).join(',');
             let draggedRow = null;
+
+            function hasUnsavedOrder() {
+                return Array.from(list.rows).map(row => row.dataset.movieId).join(',') !== savedOrder;
+            }
 
             function updatePositions() {
                 const firstPosition = Number(list.dataset.firstPosition);
@@ -165,7 +187,7 @@
             }
 
             list.addEventListener('dragstart', function (event) {
-                if (event.target.closest('button, input, form')) {
+                if (event.target.closest('button, input, form') || event.target.closest('tr')?.dataset.locked === 'true') {
                     event.preventDefault();
                     return;
                 }
@@ -179,13 +201,21 @@
             list.addEventListener('dragover', function (event) {
                 event.preventDefault();
                 const targetRow = event.target.closest('tr');
-                if (!draggedRow || !targetRow || targetRow === draggedRow) {
+                if (!draggedRow || !targetRow || targetRow === draggedRow || targetRow.dataset.locked === 'true') {
                     return;
                 }
 
                 const bounds = targetRow.getBoundingClientRect();
                 const insertAfter = event.clientY > bounds.top + bounds.height / 2;
-                list.insertBefore(draggedRow, insertAfter ? targetRow.nextSibling : targetRow);
+                const rows = Array.from(list.rows);
+                const unlocked = rows.filter(row => row.dataset.locked !== 'true');
+                unlocked.splice(unlocked.indexOf(draggedRow), 1);
+                const targetIndex = unlocked.indexOf(targetRow) + (insertAfter ? 1 : 0);
+                unlocked.splice(targetIndex, 0, draggedRow);
+                let unlockedIndex = 0;
+                rows.forEach(function (row) {
+                    list.appendChild(row.dataset.locked === 'true' ? row : unlocked[unlockedIndex++]);
+                });
                 updatePositions();
             });
 
@@ -194,6 +224,41 @@
             });
 
             list.addEventListener('click', function (event) {
+                const lockButton = event.target.closest('.movie-lock-toggle');
+                if (lockButton) {
+                    if (hasUnsavedOrder()) {
+                        notice.className = 'alert mt-3 alert-warning';
+                        notice.textContent = 'Save the dragged order before changing a lock.';
+                        return;
+                    }
+                    const row = lockButton.closest('tr');
+                    lockButton.disabled = true;
+                    fetch(@json(route('admin.latest-movies.lock')), {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': @json(csrf_token()),
+                        },
+                        body: JSON.stringify({
+                            movie_id: row.dataset.movieId,
+                            position: Number(row.querySelector('.movie-order-number').textContent),
+                            locked: row.dataset.locked !== 'true',
+                        }),
+                    }).then(async function (response) {
+                        const result = await response.json();
+                        if (!response.ok) {
+                            throw new Error(result.message || 'Unable to change the movie lock.');
+                        }
+                        window.location.reload();
+                    }).catch(function (error) {
+                        notice.className = 'alert mt-3 alert-danger';
+                        notice.textContent = error.message || 'Unable to change the movie lock.';
+                        lockButton.disabled = false;
+                    });
+                    return;
+                }
+
                 const toggle = event.target.closest('.movie-position-toggle');
                 if (!toggle) {
                     return;
@@ -214,6 +279,11 @@
                     return;
                 }
                 event.preventDefault();
+                if (hasUnsavedOrder()) {
+                    notice.className = 'alert mt-3 alert-warning';
+                    notice.textContent = 'Save the dragged order before moving a movie.';
+                    return;
+                }
 
                 const input = form.querySelector('input');
                 input.setCustomValidity('');
@@ -272,6 +342,9 @@
                     const result = await response.json();
                     notice.className = 'alert mt-3 ' + (response.ok ? 'alert-success' : 'alert-danger');
                     notice.textContent = result.message || 'Unable to save the movie order.';
+                    if (response.ok) {
+                        savedOrder = Array.from(list.rows).map(row => row.dataset.movieId).join(',');
+                    }
                 } catch (error) {
                     notice.className = 'alert mt-3 alert-danger';
                     notice.textContent = 'Unable to save the movie order. Please try again.';

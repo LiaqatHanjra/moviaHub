@@ -21,6 +21,7 @@ use App\Models\TempFile;
 use Aws\S3\S3Client;
 use Aws\Exception\AwsException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Database\Eloquent\Collection;
 
 class MovieController extends Controller
 {
@@ -48,7 +49,7 @@ class MovieController extends Controller
         $saved = DB::transaction(function () use ($movieIds, $page) {
             $movies = $this->orderedLatestMovies()
                 ->lockForUpdate()
-                ->get(['id', 'latest_movie_order']);
+                ->get(['id', 'latest_movie_order', 'latest_movie_order_locked']);
 
             $allMovieIds = $movies->pluck('id')->map(fn ($id) => (int) $id)->all();
             $offset = ($page - 1) * self::LATEST_MOVIES_PAGE_SIZE;
@@ -58,7 +59,13 @@ class MovieController extends Controller
             sort($submittedIds);
 
             if ($offset > count($allMovieIds) || $expectedPageIds !== $submittedIds) {
-                return false;
+                return 'The movie list changed. Reload the page and try again.';
+            }
+
+            foreach ($movies->slice($offset, self::LATEST_MOVIES_PAGE_SIZE) as $index => $movie) {
+                if ($movie->latest_movie_order_locked && $movieIds[$index - $offset] !== (int) $movie->id) {
+                    return 'Locked movies cannot be moved. Reload the page and try again.';
+                }
             }
 
             $this->normalizeLatestMovieOrder($movies);
@@ -74,9 +81,9 @@ class MovieController extends Controller
             return true;
         });
 
-        if (!$saved) {
+        if ($saved !== true) {
             return response()->json([
-                'message' => 'The movie list changed. Reload the page and try again.',
+                'message' => $saved,
             ], 422);
         }
 
@@ -95,7 +102,7 @@ class MovieController extends Controller
         $result = DB::transaction(function () use ($movieId, $position) {
             $movies = $this->orderedLatestMovies()
                 ->lockForUpdate()
-                ->get(['id', 'latest_movie_order']);
+                ->get(['id', 'latest_movie_order', 'latest_movie_order_locked']);
             $movieIds = $movies->pluck('id')->map(fn ($id) => (int) $id)->all();
             $movieIndex = array_search($movieId, $movieIds, true);
 
@@ -103,30 +110,37 @@ class MovieController extends Controller
                 abort(404);
             }
             if ($position > count($movieIds)) {
-                return false;
+                return 'Enter a position between 1 and the total number of movies.';
+            }
+            if ($movies[$movieIndex]->latest_movie_order_locked) {
+                return 'Unlock this movie before moving it.';
+            }
+            if ($movies[$position - 1]->latest_movie_order_locked) {
+                return 'That position is locked. Choose an unlocked position.';
             }
 
             $this->normalizeLatestMovieOrder($movies);
             $targetIndex = $position - 1;
             if ($movieIndex !== $targetIndex) {
-                array_splice($movieIds, $movieIndex, 1);
-                array_splice($movieIds, $targetIndex, 0, [$movieId]);
-
-                $firstPosition = min($movieIndex, $targetIndex);
-                $lastPosition = max($movieIndex, $targetIndex);
-                for ($index = $firstPosition; $index <= $lastPosition; $index++) {
-                    DB::table('entertainments')
-                        ->where('id', $movieIds[$index])
-                        ->update(['latest_movie_order' => $index + 1]);
+                $unlockedIds = $movies->filter(fn ($movie) => !$movie->latest_movie_order_locked)
+                    ->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+                $unlockedIndexes = $movies->keys()->filter(fn ($index) => !$movies[$index]->latest_movie_order_locked)->values()->all();
+                $sourceIndex = array_search($movieIndex, $unlockedIndexes, true);
+                $destinationIndex = array_search($targetIndex, $unlockedIndexes, true);
+                array_splice($unlockedIds, $sourceIndex, 1);
+                array_splice($unlockedIds, $destinationIndex, 0, [$movieId]);
+                foreach ($unlockedIndexes as $index => $slot) {
+                    $movieIds[$slot] = $unlockedIds[$index];
                 }
+                $this->saveLatestMoviePositions($movieIds);
             }
 
             return true;
         });
 
-        if (!$result) {
+        if ($result !== true) {
             return response()->json([
-                'message' => 'Enter a position between 1 and the total number of movies.',
+                'message' => $result,
             ], 422);
         }
 
@@ -136,16 +150,49 @@ class MovieController extends Controller
         ]);
     }
 
+    public function setLatestMovieOrderLock(Request $request)
+    {
+        $validated = $request->validate([
+            'movie_id' => 'required|integer',
+            'position' => 'required|integer|min:1',
+            'locked' => 'required|boolean',
+        ]);
+
+        $updated = DB::transaction(function () use ($validated) {
+            $movies = $this->orderedLatestMovies()->lockForUpdate()
+                ->get(['id', 'latest_movie_order', 'latest_movie_order_locked']);
+            $index = $movies->search(fn ($movie) => (int) $movie->id === (int) $validated['movie_id']);
+            if ($index === false) {
+                abort(404);
+            }
+            if ($index + 1 !== (int) $validated['position']) {
+                return false;
+            }
+            $this->normalizeLatestMovieOrder($movies);
+            DB::table('entertainments')->where('id', $movies[$index]->id)
+                ->update(['latest_movie_order_locked' => (bool) $validated['locked']]);
+
+            return true;
+        });
+
+        if (!$updated) {
+            return response()->json(['message' => 'The movie list changed. Reload the page and try again.'], 422);
+        }
+
+        return response()->json(['message' => 'Movie lock updated.']);
+    }
+
     private function orderedLatestMovies()
     {
         return Entertainment::where('type', 'movie')
+            ->where('status', 1)
             ->orderByRaw('CASE WHEN latest_movie_order IS NULL THEN 1 ELSE 0 END')
             ->orderBy('latest_movie_order')
             ->orderByDesc('created_at')
             ->orderByDesc('id');
     }
 
-    private function normalizeLatestMovieOrder($movies): void
+    private function normalizeLatestMovieOrder(Collection $movies): void
     {
         foreach ($movies as $index => $movie) {
             $position = $index + 1;
@@ -156,6 +203,68 @@ class MovieController extends Controller
                 $movie->latest_movie_order = $position;
             }
         }
+    }
+
+    private function saveLatestMoviePositions(array $movieIds): void
+    {
+        foreach ($movieIds as $index => $movieId) {
+            DB::table('entertainments')->where('id', $movieId)
+                ->where(function ($query) use ($index) {
+                    $query->whereNull('latest_movie_order')->orWhere('latest_movie_order', '!=', $index + 1);
+                })->update(['latest_movie_order' => $index + 1]);
+        }
+    }
+
+    private function reconcileLatestMovieOrder(Collection $movies, ?int $prependId = null): void
+    {
+        $count = $movies->count();
+        $slots = array_fill(0, $count, null);
+        $nextPosition = $count + 1;
+        // Allocate from the end so locks move only when their old positions no longer fit.
+        foreach ($movies->filter(fn ($movie) => $movie->latest_movie_order_locked)->reverse() as $movie) {
+            $position = min((int) $movie->latest_movie_order, $nextPosition - 1);
+            $slots[$position - 1] = (int) $movie->id;
+            $nextPosition = $position;
+        }
+
+        $unlocked = $movies->filter(fn ($movie) => !$movie->latest_movie_order_locked)
+            ->pluck('id')->map(fn ($id) => (int) $id)->values()->all();
+        if ($prependId !== null) {
+            $unlocked = array_values(array_filter($unlocked, fn ($id) => $id !== $prependId));
+            array_unshift($unlocked, $prependId);
+        }
+        $index = 0;
+        foreach ($slots as &$slot) {
+            if ($slot === null) {
+                $slot = $unlocked[$index++];
+            }
+        }
+        unset($slot);
+        $this->saveLatestMoviePositions($slots);
+    }
+
+    private function saveMovieWithLatestOrder(Entertainment $movie): void
+    {
+        if ($movie->type !== 'movie' || !$movie->isDirty('status')) {
+            $movie->save();
+            return;
+        }
+
+        DB::transaction(function () use ($movie) {
+            $movies = $this->orderedLatestMovies()->lockForUpdate()
+                ->get(['id', 'latest_movie_order', 'latest_movie_order_locked']);
+            if (!$movie->status) {
+                $movie->latest_movie_order_locked = false;
+            }
+            $movie->save();
+
+            if ($movie->status) {
+                $movies->push($movie);
+                $this->reconcileLatestMovieOrder($movies, $movie->id);
+            } else {
+                $this->reconcileLatestMovieOrder($movies->reject(fn ($item) => $item->id === $movie->id)->values());
+            }
+        });
     }
 
     /**
@@ -324,7 +433,7 @@ class MovieController extends Controller
             $thumbnail_url_value = $request->thumbnail_url;
         }
 
-        $movie = Entertainment::create(array_merge(
+        $attributes = array_merge(
         $request->only([
                 'name',
                 'tmdb_id',
@@ -343,16 +452,18 @@ class MovieController extends Controller
                 'type' => 'movie',
                 'created_by' => auth()->id(),
             ]
-        ));
+        );
 
-        DB::transaction(function () use ($movie) {
-            Entertainment::where('type', 'movie')
-                ->where('id', '!=', $movie->id)
-                ->whereNotNull('latest_movie_order')
-                ->increment('latest_movie_order');
+        $movie = DB::transaction(function () use ($attributes) {
+            $movies = $this->orderedLatestMovies()->lockForUpdate()
+                ->get(['id', 'latest_movie_order', 'latest_movie_order_locked']);
+            $movie = Entertainment::create($attributes);
+            if ($movie->status) {
+                $movies->push($movie);
+                $this->reconcileLatestMovieOrder($movies, $movie->id);
+            }
 
-            $movie->latest_movie_order = 1;
-            $movie->save();
+            return $movie;
         });
 
         // Attach actors, directors, genres, countries as before
@@ -578,7 +689,7 @@ class MovieController extends Controller
         $movie->IMDb_rating = $request->IMDb_rating ?? $movie->IMDb_rating;
         $movie->release_date = $request->release_date ?? $movie->release_date;
         $movie->status = $request->status ?? $movie->status;
-        $movie->save();
+        $this->saveMovieWithLatestOrder($movie);
         if ($removedScreenshots) {
             Storage::disk('s3')->delete($removedScreenshots);
         }
@@ -705,7 +816,14 @@ class MovieController extends Controller
                 }
             }
         }
-        $movie->delete();
+        DB::transaction(function () use ($movie) {
+            $movies = $this->orderedLatestMovies()->lockForUpdate()
+                ->get(['id', 'latest_movie_order', 'latest_movie_order_locked']);
+            $movie->delete();
+            if ($movie->status) {
+                $this->reconcileLatestMovieOrder($movies->reject(fn ($item) => $item->id === $movie->id)->values());
+            }
+        });
         return redirect()->route('admin.movies.index')->with('success', 'Movie deleted successfully.');
     }
 
@@ -727,7 +845,7 @@ class MovieController extends Controller
     {
         $movie = Entertainment::findOrFail($id);
         $movie->status = $request->state;
-        $movie->save();
+        $this->saveMovieWithLatestOrder($movie);
         return response()->json(['status' => $movie->status, 'message' => 'Status updated successfully']);
     }
 

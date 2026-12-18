@@ -59,3 +59,11 @@ reference to its wallet.
 Administrators can change the wallet support WhatsApp number under Site Settings. Enter the
 international number as 7 to 15 digits, including the country code and without `+` or a leading
 zero. The existing wallet contact number remains in use until an administrator saves a new one.
+
+## Latest movie positions
+
+Run `php artisan migrate` before using position locks. In the admin Latest Movies ordering page,
+move an active movie to a position and select **Lock**. Other movies skip locked positions when
+added or reordered; unlock a movie before moving it. Positions count only active movies, matching
+the storefront. Deactivating a movie removes its lock. If removal or deactivation leaves too few
+active movies to keep every locked position, affected locks move to the last available positions.

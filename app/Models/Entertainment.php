@@ -52,6 +52,7 @@ class Entertainment extends BaseModel
         'is_restricted' => 'boolean',
         'release_date' => 'date',
         'screenshots' => 'array',
+        'latest_movie_order_locked' => 'boolean',
     ];
 
     public function entertainmentGenerMappings()

@@ -29,6 +29,8 @@ class MovieScreenshotsTest extends TestCase
         (require database_path('migrations/2025_07_07_053618_create_entertainments_table.php'))->up();
         (require database_path('migrations/2026_12_12_000000_add_screenshots_to_entertainments_table.php'))->up();
         (require database_path('migrations/2026_12_17_000000_add_latest_movie_order_to_entertainments_table.php'))->up();
+        (require database_path('migrations/2026_12_18_000000_add_latest_movie_order_lock_to_entertainments_table.php'))->up();
+        (require database_path('migrations/2025_07_29_120525_create_site_settings_table.php'))->up();
 
         $this->diskRoot = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'moviehub-screenshots-' . uniqid();
         Storage::set('s3', Storage::build([
@@ -103,6 +105,32 @@ class MovieScreenshotsTest extends TestCase
         $controller->update(Request::create('/', 'PUT', ['remove_screenshots' => [0, 1]]), $movie->id);
         $this->assertSame([], $movie->fresh()->screenshots);
         Storage::disk('s3')->assertMissing($remaining);
+    }
+
+    public function test_new_active_movie_is_inserted_without_moving_a_locked_movie(): void
+    {
+        $controller = app(MovieController::class);
+        $controller->store($this->createRequest());
+        $first = Entertainment::firstOrFail();
+        $controller->store($this->createRequest());
+        $locked = $first;
+        $controller->setLatestMovieOrderLock(Request::create('/', 'POST', [
+            'movie_id' => $locked->id, 'position' => 2, 'locked' => true,
+        ]));
+
+        $controller->store($this->createRequest());
+        $newMovie = Entertainment::orderByDesc('id')->firstOrFail();
+        $this->assertSame(2, $locked->fresh()->latest_movie_order);
+        $this->assertSame(1, $newMovie->fresh()->latest_movie_order);
+
+        $controller->setLatestMovieOrderLock(Request::create('/', 'POST', [
+            'movie_id' => $newMovie->id, 'position' => 1, 'locked' => true,
+        ]));
+        $controller->store($this->createRequest());
+        $newest = Entertainment::orderByDesc('id')->firstOrFail();
+        $this->assertSame(1, $newMovie->fresh()->latest_movie_order);
+        $this->assertSame(2, $locked->fresh()->latest_movie_order);
+        $this->assertSame(3, $newest->fresh()->latest_movie_order);
     }
 
     private function createRequest(array $screenshots = []): Request
