@@ -35,7 +35,7 @@
               <router-link
                 class="play-overlay"
                 :to="playerLink(movie)"
-                :aria-label="`Play ${movie.name}`"
+                :aria-label="movie.type === 'tvshow' ? `View ${movie.name}` : `Play ${movie.name}`"
               >
                 <span class="play-icon bi bi-play-fill" aria-hidden="true"></span>
               </router-link>
@@ -48,8 +48,11 @@
             </div>
             <div class="movie-card-content d-flex flex-column mv-flex-1 justify-content-between">
               <div>
-                <h2 class="mv-font-title-md mv-text-title-md mv-text-on-surface mv-font-bold text-truncate">{{ movie.name }}</h2>
-                <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant text-truncate mb-0">{{ genreLine(movie) || movie.language || 'Movie' }}</p>
+                <h2 class="mv-font-title-md mv-text-title-md mv-text-on-surface mv-font-bold text-truncate">
+                  <router-link v-if="movie.type === 'tvshow'" :to="contentDetailPath(movie)" class="mv-text-on-surface text-decoration-none">{{ movie.name }}</router-link>
+                  <template v-else>{{ movie.name }}</template>
+                </h2>
+                <p class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant text-truncate mb-0">{{ genreLine(movie) || movie.language || (movie.type === 'tvshow' ? 'TV show' : 'Movie') }}</p>
                 <p class="mv-font-label-sm mv-text-label-sm mv-text-tertiary mb-0 mt-2">
                   {{ remainingDaysLabel(movie) }}
                 </p>
@@ -83,6 +86,7 @@ import axios from 'axios';
 import AppLayout from '../../layouts/AppLayout.vue';
 import Header from '../../layouts/SiteMenu.vue';
 import Footer from '../../layouts/SiteFooter.vue';
+import { contentDetailPath } from '../../../utils/contentDetailPath';
 
 export default {
   name: 'MyMoviesPage',
@@ -114,6 +118,7 @@ export default {
     this.requestId++;
   },
   methods: {
+    contentDetailPath,
     handleViewportChange() {
       const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
       if (isMobile !== this.mobilePageSize) {
@@ -152,6 +157,10 @@ export default {
       return `${days} day${days === 1 ? '' : 's'} remaining`;
     },
     playerLink(movie) {
+      if (movie.type === 'tvshow') {
+        return contentDetailPath(movie);
+      }
+
       return {
         name: 'movie-player',
         params: { id: movie.id },

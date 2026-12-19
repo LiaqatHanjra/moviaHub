@@ -15,6 +15,7 @@ class SiteSetting extends Model
     protected $casts = ['value' => 'array'];
 
     public const RENTAL_PRICE_SLUG = 'rental-price';
+    public const SERIES_RENTAL_PRICE_SLUG = 'series-rental-price';
     public const WHATSAPP_NUMBER_SLUG = 'whatsapp-number';
     public const DEFAULT_WHATSAPP_NUMBER = '923056914146';
 
@@ -25,17 +26,24 @@ class SiteSetting extends Model
         return $setting ? $setting->value['number'] : self::DEFAULT_WHATSAPP_NUMBER;
     }
 
-    public static function rentalPrice(): float
+    public static function rentalPrice(string $type = 'movie'): float
     {
-        $attributes = request()->attributes;
-
-        if (!$attributes->has(self::RENTAL_PRICE_SLUG)) {
-            $setting = self::where('slug', self::RENTAL_PRICE_SLUG)->first();
-            $price = $setting ? $setting->value['amount'] : config('services.stripe.movie_rental_price', 50);
-            $attributes->set(self::RENTAL_PRICE_SLUG, (float) $price);
+        if (!in_array($type, ['movie', 'tvshow'], true)) {
+            throw new \InvalidArgumentException("Unsupported rental type: {$type}");
         }
 
-        return $attributes->get(self::RENTAL_PRICE_SLUG);
+        $slug = $type === 'tvshow' ? self::SERIES_RENTAL_PRICE_SLUG : self::RENTAL_PRICE_SLUG;
+        $attributes = request()->attributes;
+
+        if (!$attributes->has($slug)) {
+            $setting = self::where('slug', $slug)->first();
+            $price = $setting
+                ? $setting->value['amount']
+                : ($type === 'tvshow' ? self::rentalPrice() : config('services.stripe.movie_rental_price', 50));
+            $attributes->set($slug, (float) $price);
+        }
+
+        return $attributes->get($slug);
     }
 
     public static function getValueBySlug($slug)

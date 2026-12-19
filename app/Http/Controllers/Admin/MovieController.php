@@ -184,7 +184,7 @@ class MovieController extends Controller
 
     private function orderedLatestMovies()
     {
-        return Entertainment::where('type', 'movie')
+        return Entertainment::whereIn('type', ['movie', 'tvshow'])
             ->where('status', 1)
             ->orderByRaw('CASE WHEN latest_movie_order IS NULL THEN 1 ELSE 0 END')
             ->orderBy('latest_movie_order')

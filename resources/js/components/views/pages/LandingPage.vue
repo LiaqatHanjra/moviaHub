@@ -79,13 +79,13 @@
             :style="{ '--carousel-duration': `${mobileBannerItems.length * 4}s` }">
             <div class="mobile-poster-group">
               <router-link v-for="(banner, index) in mobileBannerItems" :key="`${banner.id}-${index}`"
-                class="mobile-poster" :to="`/movie/${banner.id}`">
+                class="mobile-poster" :to="contentDetailPath(banner)">
                 <img :src="banner.poster_image || imageOf(banner)" :alt="banner.name" />
               </router-link>
             </div>
             <div v-if="bannerMovies.length > 1" class="mobile-poster-group" aria-hidden="true">
               <router-link v-for="(banner, index) in mobileBannerItems" :key="`${banner.id}-${index}`"
-                class="mobile-poster" :to="`/movie/${banner.id}`" tabindex="-1">
+                class="mobile-poster" :to="contentDetailPath(banner)" tabindex="-1">
                 <img :src="banner.poster_image || imageOf(banner)" alt="" />
               </router-link>
             </div>
@@ -143,7 +143,7 @@
                 <h3>Movies</h3>
                 <div class="mobile-movie-grid">
                   <router-link v-for="movie in searchResults.movies" :key="movie.id"
-                    :to="`/movie/${movie.id}`" class="mobile-movie-card">
+                    :to="contentDetailPath(movie)" class="mobile-movie-card">
                     <img :src="movie.poster_image || imageOf(movie)" :alt="movie.name" />
                     <span>{{ movie.name }}</span>
                   </router-link>
@@ -169,7 +169,7 @@
             <p v-else-if="mobileMoviesError" class="mobile-discovery-message" role="alert">{{ mobileMoviesError }}</p>
             <p v-else-if="!mobileMovies.length" class="mobile-discovery-message mobile-empty-state">No movies found.</p>
             <div v-else class="mobile-movie-grid">
-              <router-link v-for="movie in mobileMovies" :key="movie.id" :to="`/movie/${movie.id}`" class="mobile-movie-card">
+              <router-link v-for="movie in mobileMovies" :key="movie.id" :to="contentDetailPath(movie)" class="mobile-movie-card">
                 <img :src="movie.poster_image || imageOf(movie)" :alt="movie.name" />
                 <span>{{ movie.name }}</span>
               </router-link>
@@ -239,13 +239,6 @@
                 Latest Movies & Web Series
               </h2>
             </div>
-            <!-- <router-link
-              class="mv-group d-flex align-items-center mv-gap-1 mv-font-label-lg mv-text-label-lg mv-font-semibold mv-text-primary mv-hover-text-on-surface mv-transition-colors"
-              to="/movies">
-              <span>View All</span>
-              <span
-                class="mv-text-c79a76 mv-group-hover-translate-x-1 mv-transition-transform bi bi-arrow-right"></span>
-            </router-link> -->
           </div>
           <p v-if="isLoadingCategoryMovies" class="mv-text-on-surface-variant">Loading action and horror movies...</p>
           <p v-else-if="!featuredMovies.length" class="mv-text-on-surface-variant">
@@ -255,7 +248,7 @@
             <router-link
               v-for="movie in visibleFeaturedMovies"
               :key="`${movie.category}-${movie.id}`"
-              :to="`/movie/${movie.id}`"
+              :to="contentDetailPath(movie)"
               class="mv-group d-flex flex-column mv-bg-surface-container-low mv-rounded-xl overflow-hidden mv-hover-bg-surface-container mv-hover-ntranslate-y-1p5 mv-transition-all mv-duration-300 mv-shadow-md mv-hover-shadow-474bee text-decoration-none"
             >
               <div class="mv-relative mv-aspect-bc11a5 mv-w-full overflow-hidden mv-bg-surface-container-high">
@@ -268,7 +261,7 @@
                   {{ movie.category }}
                 </span>
                 <span v-if="ratingOf(movie)" class="mv-absolute mv-top-2 mv-right-2 mv-px-1p5 mv-py-0p5 mv-rounded mv-bg-surface-container-lowest_80 mv-backdrop-blur mv-text-tertiary mv-font-label-sm mv-text-label-sm mv-font-bold">
-                  {{ ratingOf(movie) }} IMDb
+                  {{ movie.type }} 
                 </span>
                 <div class="mv-absolute mv-inset-0 mv-bg-gradient-to-t mv-from-surface-container-low mv-via-transparent mv-to-transparent mv-opacity-80"></div>
               </div>
@@ -345,7 +338,7 @@
                 <router-link
                   v-for="(movie, index) in visibleLatestMovies"
                   :key="movie.id"
-                  :to="`/movie/${movie.id}`"
+                  :to="contentDetailPath(movie)"
                   class="d-flex align-items-center mv-gap-space-md mv-p-space-sm mv-rounded-xl mv-bg-surface-container mv-hover-bg-surface-container-high mv-transition-colors text-decoration-none"
                 >
                   <span class="mv-font-headline-md mv-text-headline-md mv-font-extrabold mv-text-outline_40 mv-w-6 text-center">
@@ -428,6 +421,7 @@ import Header from '../../layouts/SiteMenu.vue';
 import Footer from '../../layouts/SiteFooter.vue';
 import { useGlobalSearch } from '../../useGlobalSearch';
 import MoviePagination from '../../MoviePagination.vue';
+import { contentDetailPath } from '../../../utils/contentDetailPath';
 
 function unwrapList(payload) {
   if (Array.isArray(payload)) {
@@ -546,6 +540,7 @@ export default {
     this.stopGenreAutoplay();
   },
   methods: {
+    contentDetailPath,
     fetchGenres() {
       axios.get('/api/movies-genres')
         .then((response) => {
@@ -837,7 +832,7 @@ export default {
       return movie.release_year || movie.releaseYear || (releaseDate ? new Date(releaseDate).getFullYear() : null);
     },
     goToMovie(movie) {
-      this.$router.push(`/movie/${movie.id}`);
+      this.$router.push(contentDetailPath(movie));
     },
   }
 };

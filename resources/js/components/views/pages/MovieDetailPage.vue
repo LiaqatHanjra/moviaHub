@@ -78,7 +78,7 @@
                 <router-link
                   v-for="item in movie.more_items"
                   :key="item.id"
-                  :to="`/movie/${item.id}`"
+                  :to="contentDetailPath(item)"
                   class="mv-bg-surface-container-low mv-rounded-xl overflow-hidden mv-shadow-md text-decoration-none"
                 >
                   <img class="mv-w-full mv-aspect-bc11a5 mv-object-cover" :src="posterOf(item)" :alt="`${item.name} poster`" />
@@ -121,6 +121,7 @@ import AppLayout from '../../layouts/AppLayout.vue';
 import Header from '../../layouts/SiteMenu.vue';
 import Footer from '../../layouts/SiteFooter.vue';
 import ContentDetailHero from '../../ContentDetailHero.vue';
+import { contentDetailPath } from '../../../utils/contentDetailPath';
 
 export default {
   name: 'MovieDetailPage',
@@ -153,6 +154,7 @@ export default {
     },
   },
   methods: {
+    contentDetailPath,
     async fetchMovie({ silent = false } = {}) {
       const movieId = this.$route.params.id;
       const isCurrentRequest = () => String(this.$route.params.id) === String(movieId);

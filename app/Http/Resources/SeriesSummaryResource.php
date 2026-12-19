@@ -16,6 +16,8 @@ class SeriesSummaryResource extends JsonResource
             'language' => $this->language,
             'imdb_rating' => $this->IMDb_rating,
             'content_rating' => $this->content_rating,
+            'duration' => $this->duration,
+            'movie_access' => $this->movie_access,
             'release_date' => $this->release_date,
             'release_year' => $this->release_date?->year,
             'poster_image' => $this->poster_url,

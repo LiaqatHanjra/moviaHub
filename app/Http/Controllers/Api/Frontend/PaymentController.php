@@ -61,8 +61,9 @@ class PaymentController extends Controller
                 ->whereIn('type', ['movie', 'tvshow'])
                 ->where('status', true)
                 ->firstOrFail();
+            $contentLabel = $movie->type === 'tvshow' ? 'series' : 'movie';
             if (strtolower((string) $movie->movie_access) === 'free') {
-                return response()->json(['message' => 'Free movies do not require purchase.'], 422);
+                return response()->json(['message' => 'Free ' . $contentLabel . ' titles do not require purchase.'], 422);
             }
 
             if (UserMovies::active()
@@ -70,20 +71,20 @@ class PaymentController extends Controller
                 ->where('movie_id', $movie->id)
                 ->exists()) {
                 return response()->json([
-                    'message' => 'This movie is already in your library.',
+                    'message' => "This {$contentLabel} is already in your library.",
                 ], 409);
             }
 
-            $moviePriceMinor = $this->toMinorUnits(SiteSetting::rentalPrice());
+            $moviePriceMinor = $this->toMinorUnits(SiteSetting::rentalPrice($movie->type));
             if ($moviePriceMinor < 1) {
-                return response()->json(['message' => 'The movie rental price is not configured correctly.'], 500);
+                return response()->json(['message' => "The {$contentLabel} rental price is not configured correctly."], 500);
             }
             if (
                 isset($validated['amount'])
                 && $this->toMinorUnits($validated['amount']) !== $moviePriceMinor
             ) {
                 return response()->json([
-                    'message' => 'The movie rental price has changed. Refresh the page and try again.',
+                    'message' => "The {$contentLabel} rental price has changed. Refresh the page and try again.",
                 ], 422);
             }
             $amountMinor = max($moviePriceMinor, $minimumChargeMinor);
@@ -91,8 +92,8 @@ class PaymentController extends Controller
             $metadata['movie_price_minor'] = (string) $moviePriceMinor;
             $metadata['wallet_credit_minor'] = (string) $walletCreditMinor;
             $description = $walletCreditMinor > 0
-                ? 'Movie rental with wallet credit: ' . $movie->name
-                : 'Movie rental: ' . $movie->name;
+                ? ucfirst($contentLabel) . ' rental with wallet credit: ' . $movie->name
+                : ucfirst($contentLabel) . ' rental: ' . $movie->name;
             $metadata['movie_id'] = (string) $movie->id;
             $successUrl = url('/payment/success?session_id={CHECKOUT_SESSION_ID}');
             $detailPath = $movie->type === 'tvshow' ? '/series/' : '/movie/';
@@ -154,18 +155,19 @@ class PaymentController extends Controller
             ->whereIn('type', ['movie', 'tvshow'])
             ->where('status', true)
             ->firstOrFail();
+        $contentLabel = $movie->type === 'tvshow' ? 'series' : 'movie';
         if (strtolower((string) $movie->movie_access) === 'free') {
-            return response()->json(['message' => 'Free movies do not require purchase.'], 422);
+            return response()->json(['message' => 'Free ' . $contentLabel . ' titles do not require purchase.'], 422);
         }
-        $amountMinor = $this->toMinorUnits(SiteSetting::rentalPrice());
+        $amountMinor = $this->toMinorUnits(SiteSetting::rentalPrice($movie->type));
         if ($amountMinor < 1) {
-            return response()->json(['message' => 'The movie rental price is not configured correctly.'], 500);
+            return response()->json(['message' => "The {$contentLabel} rental price is not configured correctly."], 500);
         }
         if (isset($validated['amount']) && $this->toMinorUnits($validated['amount']) !== $amountMinor) {
-            return response()->json(['message' => 'The movie rental price has changed. Refresh the page and try again.'], 422);
+            return response()->json(['message' => "The {$contentLabel} rental price has changed. Refresh the page and try again."], 422);
         }
 
-        $purchase = DB::transaction(function () use ($user, $movie, $amountMinor): array {
+        $purchase = DB::transaction(function () use ($user, $movie, $amountMinor, $contentLabel): array {
             User::query()->whereKey($user->id)->lockForUpdate()->firstOrFail();
 
             if (UserMovies::active()
@@ -213,7 +215,7 @@ class PaymentController extends Controller
                 'balance' => $balance + number_format($amountMinor / 100, 2, '.', ''),
                 'type' => 'movie_purchase',
                 'amount' => number_format($amountMinor / 100, 2, '.', ''),
-                'description' => 'Movie purchase using wallet: ' . $movie->name,
+                'description' => ucfirst($contentLabel) . ' purchase using wallet: ' . $movie->name,
                 'movie_id' => $movie->id,
             ]);
 
@@ -221,18 +223,18 @@ class PaymentController extends Controller
         });
 
         if (!empty($purchase['already_purchased'])) {
-            return response()->json(['message' => 'This movie is already in your library.'], 409);
+            return response()->json(['message' => "This {$contentLabel} is already in your library."], 409);
         }
         if (!empty($purchase['insufficient_balance'])) {
             return response()->json([
-                'message' => 'Your wallet balance is too low to rent this movie.',
+                'message' => "Your wallet balance is too low to rent this {$contentLabel}.",
                 'balance' => $purchase['balance'],
                 'required_amount' => number_format($amountMinor / 100, 2, '.', ''),
             ], 422);
         }
 
         return response()->json([
-            'message' => 'Movie purchased with your wallet balance.',
+            'message' => ucfirst($contentLabel) . ' purchased with your wallet balance.',
             'balance' => $purchase['balance'],
             'currency' => strtoupper((string) config('services.stripe.currency', 'pkr')),
             'movie_id' => $movie->id,
@@ -389,7 +391,7 @@ class PaymentController extends Controller
             $movieId = (int) ($metadata->movie_id ?? 0);
             $movie = Entertainment::query()
                 ->whereKey($movieId)
-                ->where('type', 'movie')
+                ->whereIn('type', ['movie', 'tvshow'])
                 ->firstOrFail();
 
             if (!UserMovies::active()
@@ -415,7 +417,7 @@ class PaymentController extends Controller
                 'user_id' => $userId,
                 'type' => 'movie_purchase',
                 'amount' => '-' . $moviePrice,
-                'description' => 'Movie purchase with Stripe: ' . $movie->name,
+                'description' => ($movie->type === 'tvshow' ? 'Series' : 'Movie') . ' purchase with Stripe: ' . $movie->name,
                 'movie_id' => $movie->id,
                 'stripe_checkout_session_id' => $session->id,
                 'stripe_payment_intent_id' => $session->payment_intent,

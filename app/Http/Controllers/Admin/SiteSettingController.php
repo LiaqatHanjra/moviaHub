@@ -13,27 +13,39 @@ class SiteSettingController extends Controller
     {
         return view("settings.settings", [
             'rentalPrice' => SiteSetting::rentalPrice(),
+            'seriesRentalPrice' => SiteSetting::rentalPrice('tvshow'),
             'whatsappNumber' => SiteSetting::whatsappNumber(),
         ]);
     }
 
     public function updateRentalPrice(Request $request)
     {
+        return $this->saveRentalPrice($request, 'rental_price', SiteSetting::RENTAL_PRICE_SLUG, 'Movie');
+    }
+
+    public function updateSeriesRentalPrice(Request $request)
+    {
+        return $this->saveRentalPrice($request, 'series_rental_price', SiteSetting::SERIES_RENTAL_PRICE_SLUG, 'Series');
+    }
+
+    private function saveRentalPrice(Request $request, string $field, string $slug, string $label)
+    {
         $validated = $request->validate([
-            'rental_price' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:10000'],
+            $field => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:10000'],
         ]);
 
         SiteSetting::updateOrCreate(
-            ['slug' => SiteSetting::RENTAL_PRICE_SLUG],
+            ['slug' => $slug],
             [
-                'name' => 'Rental Price',
+                'name' => $label . ' Rental Price',
                 'position' => 0,
-                'value' => ['amount' => number_format((float) $validated['rental_price'], 2, '.', '')],
+                'value' => ['amount' => number_format((float) $validated[$field], 2, '.', '')],
             ]
         );
         $request->attributes->remove(SiteSetting::RENTAL_PRICE_SLUG);
+        $request->attributes->remove(SiteSetting::SERIES_RENTAL_PRICE_SLUG);
 
-        return redirect()->route('admin.settings')->with('success', 'Rental price updated successfully.');
+        return redirect()->route('admin.settings')->with('success', $label . ' rental price updated successfully.');
     }
 
     public function updateWhatsappNumber(Request $request)
@@ -60,7 +72,7 @@ class SiteSettingController extends Controller
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'slug' => 'required|string|max:255|not_in:' . SiteSetting::RENTAL_PRICE_SLUG . ',' . SiteSetting::WHATSAPP_NUMBER_SLUG,
+            'slug' => 'required|string|max:255|not_in:' . SiteSetting::RENTAL_PRICE_SLUG . ',' . SiteSetting::SERIES_RENTAL_PRICE_SLUG . ',' . SiteSetting::WHATSAPP_NUMBER_SLUG,
             'position' => 'nullable|integer',
             'value' => 'nullable|array',
             'value.*' => 'integer',

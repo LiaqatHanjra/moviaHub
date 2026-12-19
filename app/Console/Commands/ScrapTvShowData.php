@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use App\Models\Entertainment;
 use App\Models\Episode;
@@ -21,45 +22,15 @@ class ScrapTvShowData extends Command
             'original_language' => 'en',
             'display_name' => 'English'
         ],
-        'korean' => [
-            'language_code' => 'ko-KR',
-            'original_language' => 'ko',
-            'display_name' => 'Korean'
-        ],
         'hindi' => [
             'language_code' => 'hi-IN',
             'original_language' => 'hi',
             'display_name' => 'Hindi'
         ],
-        'chinese' => [
-            'language_code' => 'zh-CN',
-            'original_language' => 'zh',
-            'display_name' => 'Chinese'
-        ],
-        'japanese' => [
-            'language_code' => 'ja-JP',
-            'original_language' => 'ja',
-            'display_name' => 'Japanese'
-        ],
-        'spanish' => [
-            'language_code' => 'es-ES',
-            'original_language' => 'es',
-            'display_name' => 'Spanish'
-        ],
-        'french' => [
-            'language_code' => 'fr-FR',
-            'original_language' => 'fr',
-            'display_name' => 'French'
-        ],
-        'russian' => [
-            'language_code' => 'ru-RU',
-            'original_language' => 'ru',
-            'display_name' => 'Russian'
-        ],
-        'turkish' => [
-            'language_code' => 'tr-TR',
-            'original_language' => 'tr',
-            'display_name' => 'Turkish'
+        'tamil' => [
+            'language_code' => 'ta-IN',
+            'original_language' => 'ta',
+            'display_name' => 'Tamil'
         ],
     ];
 
@@ -107,8 +78,9 @@ class ScrapTvShowData extends Command
                     'page' => $page,
                     'sort_by' => 'popularity.desc',
                 ]);
-            } catch (\Illuminate\Http\Client\ConnectionException $exception) {
+            } catch (ConnectionException $exception) {
                 $this->error("TMDb connection failed for {$languageConfig['display_name']}: {$exception->getMessage()}");
+                $this->error('Check connectivity to api.themoviedb.org on port 443, including your DNS, firewall, VPN or proxy settings.');
                 $requestFailed = true;
                 break;
             }
@@ -208,6 +180,7 @@ class ScrapTvShowData extends Command
                         'language' => $languageKey,
                         'trailer_url_type' => $trailerType,
                         'status' => 1,
+
                     ]
                 );
 
@@ -320,7 +293,7 @@ class ScrapTvShowData extends Command
                     ],
                     [
                         'name' => $episodeName,
-                        'season_id' => $season->id,
+                        'season_id' => $seasonNumber,
                         'tmdb_season' => $tvShowData['id'] . ':' . $seasonNumber,
                         'episode_number' => isset($episode['episode_number']) ? (string) $episode['episode_number'] : null,
                         'description' => $episode['overview'] ?? null,
@@ -349,7 +322,12 @@ class ScrapTvShowData extends Command
 
     private function tmdbGet(string $credential, string $url, array $query = [])
     {
-        $request = Http::acceptJson()->timeout(30);
+        $request = Http::acceptJson()->timeout(30)->retry(
+            3,
+            1000,
+            fn ($exception) => $exception instanceof ConnectionException,
+            false
+        );
 
         if (strlen($credential) > 40) {
             return $request->withToken($credential)->get($url, $query);

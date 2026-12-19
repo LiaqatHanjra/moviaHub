@@ -140,6 +140,7 @@ Route::prefix('admin')->group(function () {
         // settings Routes
         Route::get('site/settings', [App\Http\Controllers\Admin\SiteSettingController::class, 'settings'])->name('settings');
         Route::post('site/settings/rental-price', [App\Http\Controllers\Admin\SiteSettingController::class, 'updateRentalPrice'])->name('settings.rental-price.update');
+        Route::post('site/settings/series-rental-price', [App\Http\Controllers\Admin\SiteSettingController::class, 'updateSeriesRentalPrice'])->name('settings.series-rental-price.update');
         Route::post('site/settings/whatsapp-number', [App\Http\Controllers\Admin\SiteSettingController::class, 'updateWhatsappNumber'])->name('settings.whatsapp-number.update');
 
         Route::get('site/settings/values/{slug}', [App\Http\Controllers\Admin\SiteSettingController::class, 'getSettingBySlug'])->name('settings.values.show');

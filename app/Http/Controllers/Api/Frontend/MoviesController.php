@@ -348,7 +348,7 @@ class MoviesController extends Controller
         ]);
         $user = getApiUser();
         $movieList = Entertainment::query()
-            ->where('type', 'movie')
+            ->whereIn('type', ['movie', 'tvshow'])
             ->where('status', 1)
             ->orderByRaw('CASE WHEN latest_movie_order IS NULL THEN 1 ELSE 0 END')
             ->orderBy('latest_movie_order')

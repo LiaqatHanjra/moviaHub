@@ -21,6 +21,24 @@ packages used
 
 npm install vue3-toastify --legacy-peer-deps
 
+## TMDb TV show scraper
+
+Run `php artisan scrap:tvshows` with `TMDB_API_KEY` set in `.env`. The command retries
+connection failures twice; HTTP errors such as invalid credentials are not retried. If it
+still reports cURL error 28, check DNS and outbound HTTPS access to `api.themoviedb.org`
+from the machine running PHP, including firewall, VPN, and proxy settings. For a connectivity
+check without exposing your API key, run:
+
+```shell
+curl -I --connect-timeout 10 https://api.themoviedb.org/3/configuration
+```
+
+An HTTP 401 response without credentials confirms the server was reached.
+
+TV show cards open a series detail page with its active episodes. Related shows share a
+genre when possible; if no matching genres are available, the page suggests other active
+TV shows instead.
+
 ## Stripe wallet and movie payments
 
 Add the following server-side values to `.env` before accepting payments:
@@ -39,11 +57,11 @@ its signing secret as `STRIPE_WEBHOOK_SECRET`. For local development, Stripe CLI
 to `http://localhost:8000/api/payments/stripe/webhook`. Wallet top-ups and movie rentals use Stripe
 Checkout; successful payments are recorded by the signed webhook and verified again when the
 customer returns to the site. Keep the Stripe secret and webhook secret out of client-side code.
-Movies marked `Free` remain playable without a purchase; other movies require library ownership,
-and their rental price is managed by an administrator under Site Settings. The price applies to
-paid movies and series, including wallet and card purchases. Until it is saved there,
-`MOVIE_RENTAL_PRICE` supplies the default. Existing Stripe checkout sessions retain their original
-price if the setting changes.
+Titles marked `Free` remain playable without a purchase. An administrator can set separate
+movie and series rental prices under Site Settings; both wallet and card purchases use the
+appropriate price. Until a movie price is saved, `MOVIE_RENTAL_PRICE` supplies its default.
+Until a series price is saved, it follows the movie price. Existing Stripe checkout sessions
+retain their original price if a setting changes.
 Stripe may reject charges that convert to less than USD 0.50. With the default Rs 50 rental price,
 the checkout charges the configured `STRIPE_MINIMUM_CHARGE` (Rs 150 by default), applies Rs 50 to
 the movie purchase, and credits the remainder to the user's wallet. Wallet top-ups must also meet

@@ -20,14 +20,14 @@
                 <span v-if="needsPurchase" class="detail-price">
                   {{ formatMoney(series.rental_price, series.currency) }}
                 </span>
-                <button
+                <!-- <button
                   v-if="needsPurchase"
                   type="button"
                   class="detail-action detail-action-primary"
                   @click="goToPayment"
                 >
                   Buy now
-                </button>
+                </button> -->
                 <button
                   v-if="needsPurchase"
                   type="button"
@@ -76,6 +76,26 @@
                   </p>
                 </div>
               </component>
+            </div>
+          </section>
+          <section class="d-flex flex-column mv-gap-space-md">
+            <h2 class="mv-font-headline-md mv-text-headline-md mv-font-bold mv-text-on-surface">
+              {{ series.more_items_are_similar ? 'Similar TV shows' : 'More TV shows' }}
+            </h2>
+            <p v-if="!series.more_items || !series.more_items.length" class="mv-text-on-surface-variant">No other TV shows available.</p>
+            <div v-else class="d-grid mv-grid-cols-2 mv-sm-grid-cols-3 mv-md-grid-cols-4 mv-lg-grid-cols-6 mv-gap-gutter-mobile mv-sm-gap-gutter">
+              <router-link v-for="item in series.more_items" :key="item.id" :to="`/series/${item.id}`"
+                class="mv-bg-surface-container-low mv-rounded-xl overflow-hidden mv-shadow-md text-decoration-none">
+                <img class="mv-w-full mv-aspect-bc11a5 mv-object-cover"
+                  :src="item.poster_image || item.thumbnail_image || '/frontend/favicon.png'" :alt="`${item.name} poster`" loading="lazy" />
+                <div class="mv-p-space-sm">
+                  <h3 class="mv-font-title-md mv-text-title-md mv-font-semibold mv-text-on-surface text-truncate">{{ item.name }}</h3>
+                  <p class="mv-font-body-sm mv-text-body-sm mv-text-outline mb-0">
+                    {{ (item.genres || []).map((genre) => genre.name).filter(Boolean).join(', ') }}
+                    <span v-if="item.release_year">{{ item.release_year }}</span>
+                  </p>
+                </div>
+              </router-link>
             </div>
           </section>
         </div>

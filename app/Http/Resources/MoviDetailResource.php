@@ -183,7 +183,7 @@ class MoviDetailResource extends JsonResource
             'wallet_balance' => $user
                 ? (float) \App\Models\UserWallet::where('user_id', $user->id)->value('balance')
                 : 0,
-            'rental_price' => SiteSetting::rentalPrice(),
+            'rental_price' => SiteSetting::rentalPrice($this->type === 'tvshow' ? 'tvshow' : 'movie'),
             'stripe_minimum_charge' => (float) config('services.stripe.minimum_charge', 150),
             'currency' => strtoupper((string) config('services.stripe.currency', 'pkr')),
 

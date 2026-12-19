@@ -40,7 +40,7 @@
               <div v-if="searchResults[group.key] && searchResults[group.key].length" class="header-search-group">
                 <h2>{{ group.label }}</h2>
                 <div v-if="group.key === 'movies' && route.path === '/home'" class="header-movie-grid">
-                  <router-link v-for="item in searchResults.movies" :key="item.id" :to="`/movie/${item.id}`"
+                  <router-link v-for="item in searchResults.movies" :key="item.id" :to="searchResultPath('movies', item)"
                     class="header-movie-card" @click="clearSearch">
                     <img :src="item.poster_image || item.thumbnail_image || '/frontend/favicon.png'" :alt="item.name" />
                     <span>{{ item.name }}</span>

@@ -13,12 +13,12 @@
         <div class="card-body">
             <form method="POST" action="{{ route('admin.settings.rental-price.update') }}">
                 @csrf
-                <label for="rentalPrice" class="form-label">Price per movie / series ({{ strtoupper(config('services.stripe.currency', 'pkr')) }})</label>
+                <label for="rentalPrice" class="form-label">Price per movie ({{ strtoupper(config('services.stripe.currency', 'pkr')) }})</label>
                 <div class="d-flex gap-2">
                     <input type="number" class="form-control @error('rental_price') is-invalid @enderror" id="rentalPrice"
                         name="rental_price" value="{{ old('rental_price', number_format($rentalPrice, 2, '.', '')) }}"
                         min="0.01" max="10000" step="0.01" required>
-                    <button type="submit" class="btn btn-primary">Save price</button>
+                    <button type="submit" class="btn btn-primary">Save movie price</button>
                 </div>
                 @error('rental_price')
                     <div class="text-danger mt-2" role="alert">{{ $message }}</div>
@@ -26,6 +26,23 @@
                 @if (session('success'))
                     <div class="alert alert-success mt-3" role="status">{{ session('success') }}</div>
                 @endif
+            </form>
+        </div>
+    </div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <form method="POST" action="{{ route('admin.settings.series-rental-price.update') }}">
+                @csrf
+                <label for="seriesRentalPrice" class="form-label">Price per series ({{ strtoupper(config('services.stripe.currency', 'pkr')) }})</label>
+                <div class="d-flex gap-2">
+                    <input type="number" class="form-control @error('series_rental_price') is-invalid @enderror" id="seriesRentalPrice"
+                        name="series_rental_price" value="{{ old('series_rental_price', number_format($seriesRentalPrice, 2, '.', '')) }}"
+                        min="0.01" max="10000" step="0.01" required>
+                    <button type="submit" class="btn btn-primary">Save series price</button>
+                </div>
+                @error('series_rental_price')
+                    <div class="text-danger mt-2" role="alert">{{ $message }}</div>
+                @enderror
             </form>
         </div>
     </div>

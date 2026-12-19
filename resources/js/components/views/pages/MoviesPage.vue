@@ -96,7 +96,7 @@
                 <router-link
                   v-for="movie in movies"
                   :key="movie.id"
-                  :to="`/movie/${movie.id}`"
+                  :to="contentDetailPath(movie)"
                   class="mv-group mv-bg-surface-container mv-rounded-xl overflow-hidden mv-shadow-md mv-hover-shadow-695ca5 mv-transition-all mv-duration-300 mv-hover-ntranslate-y-1 d-flex flex-column text-decoration-none"
                 >
                   <div class="mv-relative mv-aspect-bc11a5 mv-w-full overflow-hidden mv-bg-surface-container-high">
@@ -173,6 +173,7 @@ import axios from 'axios';
 import AppLayout from '../../layouts/AppLayout.vue';
 import Header from '../../layouts/SiteMenu.vue';
 import Footer from '../../layouts/SiteFooter.vue';
+import { contentDetailPath } from '../../../utils/contentDetailPath';
 
 function unwrapList(payload) {
   if (Array.isArray(payload)) {
@@ -254,6 +255,7 @@ export default {
     this.moviesRequestId++;
   },
   methods: {
+    contentDetailPath,
     handleMovieViewportChange() {
       const isMobile = window.matchMedia('(max-width: 767.98px)').matches;
       if (isMobile !== this.mobileMoviePageSize) {

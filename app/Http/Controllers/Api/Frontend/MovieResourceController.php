@@ -384,9 +384,27 @@ class MovieResourceController extends Controller
 
         $episodes = Episode::where('entertainment_id', $series->id)
             ->where('status', 1)
-            ->orderBy('season_id')
-            ->orderBy('episode_number')
-            ->get(['id', 'name', 'season_id', 'episode_number', 'poster_url', 'description', 'short_desc']);
+            ->get(['id', 'name', 'season_id', 'episode_number', 'poster_url', 'description', 'short_desc'])
+            ->sortBy(fn ($episode) => [(int) $episode->season_id, (int) $episode->episode_number, $episode->id])
+            ->values();
+
+        $genreIds = $series->entertainmentGenerMappings->pluck('genre_id')->filter()->unique();
+        $otherShows = Entertainment::where('type', 'tvshow')
+            ->where('status', 1)
+            ->where('id', '!=', $series->id)
+            ->with('entertainmentGenerMappings')
+            ->orderByDesc('release_date')
+            ->orderByDesc('id');
+
+        $similarShows = $genreIds->isEmpty()
+            ? collect()
+            : (clone $otherShows)->whereHas('entertainmentGenerMappings', function ($query) use ($genreIds) {
+                $query->whereIn('genre_id', $genreIds);
+            })->limit(20)->get();
+        $hasSimilarShows = $similarShows->isNotEmpty();
+        if (!$hasSimilarShows) {
+            $similarShows = $otherShows->limit(20)->get();
+        }
 
         $data = (new SeriesSummaryResource($series))->resolve();
         $user = getApiUser();
@@ -398,7 +416,7 @@ class MovieResourceController extends Controller
         $data['wallet_balance'] = $user
             ? (float) \App\Models\UserWallet::where('user_id', $user->id)->value('balance')
             : 0;
-        $data['rental_price'] = SiteSetting::rentalPrice();
+        $data['rental_price'] = SiteSetting::rentalPrice($series->type);
         $data['stripe_minimum_charge'] = (float) config('services.stripe.minimum_charge', 150);
         $data['currency'] = strtoupper((string) config('services.stripe.currency', 'pkr'));
         $data['episodes'] = $episodes->map(fn ($episode) => [
@@ -410,6 +428,8 @@ class MovieResourceController extends Controller
             'description' => strip_tags($episode->description ?? ''),
             'short_desc' => strip_tags($episode->short_desc ?? ''),
         ]);
+        $data['more_items'] = SeriesSummaryResource::collection($similarShows)->resolve();
+        $data['more_items_are_similar'] = $hasSimilarShows;
 
         return response()->json(['status' => true, 'data' => $data]);
     }

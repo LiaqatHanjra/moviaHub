@@ -73,7 +73,7 @@
               </div>
             </div>
             <div class="d-flex justify-content-between mv-pt-space-md mv-font-body-md mv-text-body-md">
-              <span class="mv-text-on-surface-variant">Movie rental</span>
+              <span class="mv-text-on-surface-variant">{{ movie.type === 'tvshow' ? 'Series' : 'Movie' }} rental</span>
               <strong class="mv-text-on-surface">{{ formatMoney(movie.rental_price, movie.currency) }}</strong>
             </div>
             <div v-if="walletCreditAmount > 0" class="d-flex justify-content-between mv-pt-space-xs mv-font-body-md mv-text-body-md">
@@ -85,14 +85,14 @@
               <strong class="mv-text-on-surface">{{ formatMoney(stripeChargeAmount, movie.currency) }}</strong>
             </div>
             <p v-if="walletCreditAmount > 0" class="mv-font-body-sm mv-text-body-sm mv-text-on-surface-variant mt-3 mb-0">
-              The movie costs {{ formatMoney(movie.rental_price, movie.currency) }}. Stripe requires a minimum card charge;
+              The {{ movie.type === 'tvshow' ? 'series' : 'movie' }} costs {{ formatMoney(movie.rental_price, movie.currency) }}. Stripe requires a minimum card charge;
               the remaining {{ formatMoney(walletCreditAmount, movie.currency) }} will be added to your wallet.
             </p>
             <p v-if="movie.requires_purchase === false" class="mv-text-tertiary mt-3 mb-0">
-              This movie is free and does not need checkout.
+              This {{ movie.type === 'tvshow' ? 'series' : 'movie' }} is free and does not need checkout.
             </p>
             <p v-else-if="movie.is_purchased" class="mv-text-tertiary mt-3 mb-0">
-              This movie is already in your library.
+              This {{ movie.type === 'tvshow' ? 'series' : 'movie' }} is already in your library.
             </p>
           </aside>
         </div>

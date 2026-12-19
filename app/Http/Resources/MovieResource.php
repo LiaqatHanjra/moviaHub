@@ -95,7 +95,7 @@ class MovieResource extends JsonResource
             'rental_expires_at' => $purchase?->expiresAt()->toIso8601String(),
             'rental_remaining_days' => $purchase?->remainingDays(),
             'requires_purchase' => $requiresPurchase,
-            'rental_price' => SiteSetting::rentalPrice(),
+            'rental_price' => SiteSetting::rentalPrice($this->type === 'tvshow' ? 'tvshow' : 'movie'),
             'currency' => strtoupper((string) config('services.stripe.currency', 'pkr')),
             'poster_image' => $this->poster_url ?? null,
             'thumbnail_image' => $this->thumbnail_url ?? null,

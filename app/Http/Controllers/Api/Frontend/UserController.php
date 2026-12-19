@@ -104,7 +104,7 @@ class UserController extends Controller
             ->select('movie_id');
 
         $getMovies = Entertainment::whereIn('id', $userMovies)
-            ->where('type', 'movie')
+            ->whereIn('type', ['movie', 'tvshow'])
             ->where('status', 1)
             ->with([
                 'entertainmentGenerMappings',

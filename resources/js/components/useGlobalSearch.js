@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, ref } from 'vue';
 import axios from 'axios';
+import { contentDetailPath } from '../utils/contentDetailPath';
 
 const searchGroups = [
   { key: 'movies', label: 'Movies' },
@@ -9,8 +10,9 @@ const searchGroups = [
 ];
 
 export function searchResultPath(group, item) {
-  if (group === 'movies' && item.id) return `/movie/${item.id}`;
-  if (group === 'tvShows' && item.id) return `/series/${item.id}`;
+  if ((group === 'movies' || group === 'tvShows') && item.id) {
+    return contentDetailPath({ ...item, type: group === 'tvShows' ? 'tvshow' : item.type });
+  }
   if ((group === 'seasons' || group === 'episodes') && item.entertainment_id) {
     return `/series/${item.entertainment_id}`;
   }
